@@ -95,6 +95,7 @@
     <a href="#step7">7 · 路由与保护 Q21–Q25</a>
     <a href="#step8">8 · Twig 模板 Q26–Q30</a>
     <a href="#step9">9 · 自测与扣分点</a>
+    <a href="#feedback">10 · 教授反馈核对</a>
     <div class="side-note"><button id="reset">重置进度</button> · 进度保存在本机浏览器</div>
   </aside>
 
@@ -582,7 +583,7 @@ case 'delete':
 <li><code>$isPostSubmission &amp;&amp; $id &gt; 0</code>：删除必须同时满足“是 POST”且“id 合法”。</li>
 <li><code>delete($id)</code>：调用控制器删除；每个 <code>case</code> 都要 <code>break</code> 结束。</li>
 </ul></div>
-      <div class="tip good">所有表单/GET 数据都走 <code>filter_input()</code>；题面明确禁止 <code>$_POST</code> 和 <code>$GLOBALS</code>。<code>$_SESSION</code> 是允许且必须用的。</div>
+      <div class="tip good">所有表单/GET 数据都走 <code>filter_input()</code>；题面明确禁止 <code>$_POST</code> 和 <code>$GLOBALS</code>。本答案代码里两者都没有使用，下面这行只是提醒文字。<code>$_SESSION</code> 是允许且必须用的。</div>
     </section>
 
     <section class="step" id="step8">
@@ -728,6 +729,25 @@ case 'delete':
         <li><span class="warn">保护清单不全：</span><code>processCreate</code> 和 <code>processEdit</code> 也在受保护列表里。</li>
       </ul>
       <div class="tip good">本答案的 <code>DefaultController.php</code> 保持题面原样（文件注明 “Nothing to be done”）。Q24 按要求调用 <code>homepage('Wrong username or password')</code>；Q27 只要求显示登录表单，未要求额外展示该文字。</div>
+    </section>
+
+    <section class="step" id="feedback">
+      <div class="step-head"><span class="num">10</span><h2>教授 Midterm Feedback 对照核对</h2></div>
+      <p class="lead">逐条核对教授的提醒，确认本答案没有踩红线。</p>
+      <table>
+        <thead><tr><th>教授提醒</th><th>本答案情况</th></tr></thead>
+        <tbody>
+          <tr><td>No GLOBALS variable!</td><td><span class="ok">未使用</span>。所有 PHP 文件中没有 <code>$GLOBALS</code> 变量；它只出现在题面注释和本教程的“禁止使用”提醒文字里。</td></tr>
+          <tr><td>Do NOT USE $_POST</td><td><span class="ok">未使用</span>。实际代码全部用 <code>filter_input(INPUT_POST, ...)</code>；<code>$_POST</code> 只出现在题面注释里。</td></tr>
+          <tr><td>Always use filter_input</td><td><span class="ok">符合</span>。GET 的 action/id，POST 的 username/password/id/isbn/title/price 都通过 <code>filter_input()</code> 读取。</td></tr>
+          <tr><td>FILTER_VALIDATE_REGEXP 不是 FILTER_VALIDATE_INT</td><td><span class="ok">未使用</span>。ISBN 用题目要求的 <code>preg_match('/^\d{3}-\d-\d{2}-\d{6}-\d$/', ...)</code> 校验，没有把 <code>FILTER_VALIDATE_REGEXP</code> 当整数过滤器用。</td></tr>
+          <tr><td>Where can you get the action cases?</td><td><span class="ok">来自 URL</span>。<code>$action = filter_input(INPUT_GET, 'action') ?? '';</code>，case 名与导航链接、表单 action 完全一致。</td></tr>
+          <tr><td>Look at tab menu / form action</td><td><span class="ok">一致</span>。导航里有 <code>books</code> / <code>create</code> / <code>logout</code>，表单 action 是 <code>login</code> / <code>delete</code>，Application 里都有对应 case。</td></tr>
+          <tr><td>Same action route branches by POST / login</td><td><span class="ok">符合</span>。<code>case 'login'</code> 用 <code>$isPostSubmission</code> 分支：GET 显示表单，POST 处理登录；权限检查按是否 <code>admin</code> 分支。</td></tr>
+          <tr><td>Work on one route action at a time</td><td><span class="ok">符合</span>。教程按 index → Application → Controller → Repository → 模板的顺序，每次只写一个 action，最后统一测试。</td></tr>
+        </tbody>
+      </table>
+      <div class="tip good">结论：代码本身不需要修改。若在文件里看到 “GLOBALS”，那只是注释/教程中的“禁止使用”提醒，不是实际变量。</div>
     </section>
 
   </main>
