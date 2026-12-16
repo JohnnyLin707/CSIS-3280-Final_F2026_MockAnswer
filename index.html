@@ -64,6 +64,12 @@
   .explain ul{margin:8px 0 0;padding-left:20px}
   .explain li{margin:4px 0}
   .explain code{background:#eef2ff;color:#3730a3;padding:1px 5px;border-radius:4px}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin:12px 0}
+  .compare .cmd{margin:0}
+  .cmd .label{display:block;padding:6px 10px 0;font-size:11px;letter-spacing:.3px;color:#94a3b8}
+  .cmd.original{background:#1b2433}
+  .cmd.answer{background:#0f172a}
+  @media(max-width:820px){.compare{grid-template-columns:1fr}}
   footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 20px 40px}
   @media(max-width:820px){.layout{grid-template-columns:1fr}.sidebar{position:static}h1{font-size:26px}}
 </style>
@@ -162,7 +168,14 @@ php -S localhost:8000 -t public</code></pre></div>
       <p class="lead">先让自动加载、session 和数据库连上，后面所有类才不会报错。</p>
 
       <h3>Q1 composer.json</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>{
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>{
+    "autoload": {
+        "psr-4": {
+            "TODO\\": "src"
+        }
+    },
+    "require": {}
+}</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>{
     "autoload": {
         "psr-4": {
             "CSIS3280Final\\": "src"
@@ -171,7 +184,7 @@ php -S localhost:8000 -t public</code></pre></div>
     "require": {
         "twig/twig": "^3.31"
     }
-}</code></pre></div>
+}</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q1 composer.json）：</strong><ul>
 <li><code>{ }</code>：JSON 的对象大括号，里面是“键: 值” pairs。</li>
 <li><code>"autoload"</code>：Composer 的自动加载配置段；不用手写 require 每个类。</li>
@@ -184,10 +197,17 @@ php -S localhost:8000 -t public</code></pre></div>
 </ul></div>
 
       <h3>Q2 public/index.php</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>use CSIS3280Final\Application;
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>require_once __DIR__ . '/../vendor/autoload.php';
+
+// Q2 [1 mark]: start the session BEFORE creating the Application.
+//              (hint: session_start(); )
+
+use CSIS3280Final\Application;
+$app = new Application();
+$app->run();</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>use CSIS3280Final\Application;
 session_start();
 $app = new Application();
-$app-&gt;run();</code></pre></div>
+$app-&gt;run();</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q2 public/index.php）：</strong><ul>
 <li><code>use</code>：导入另一个命名空间的类，下面才能简写 <code>Application</code>。</li>
 <li><code>CSIS3280Final\Application</code>：完整类名，<code>\</code> 是命名空间分隔符。</li>
@@ -200,7 +220,21 @@ $app-&gt;run();</code></pre></div>
 </ul></div>
 
       <h3>Q3–Q4 建库脚本</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>define('DB_NAME', 'final_f2026_answer');
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>// Q3 [1 mark]: replace the placeholder with your own database name.
+//              It MUST match Database::MYSQL_DATABASE in src/Database.php.
+define('DB_NAME', 'final_abcXXX');
+
+/*
+ * Q4 [5 marks]: add the `user` table for authentication and insert one admin row.
+ *   - Columns: id integer PRIMARY KEY AUTO_INCREMENT, username text, password text
+ *   - Username: admin
+ *   - Password hash (for Admin$123):
+ *       $2y$10$3Jhs/1.M49BgQhVreSDBeu8z0mFsDuT2.ewqDgyMt1pU4rfMFK13i
+ *   - The hash was produced with:
+ *       php -r "echo password_hash('Admin$123', PASSWORD_DEFAULT);"
+ *   - Write your CREATE TABLE and INSERT statements below (prepare + execute).
+ */
+// TODO Q4: write your code here</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>define('DB_NAME', 'final_f2026_answer');
 
 $sql = 'CREATE TABLE IF NOT EXISTS user ('
     . 'id integer PRIMARY KEY AUTO_INCREMENT,'
@@ -211,7 +245,7 @@ $stmt4-&gt;execute();
 
 $sql = "INSERT INTO user (username, password) VALUES ('admin', '\$2y\$10\$3Jhs/1.M49BgQhVreSDBeu8z0mFsDuT2.ewqDgyMt1pU4rfMFK13i')";
 $stmt4 = $connection-&gt;prepare($sql);
-$stmt4-&gt;execute();</code></pre></div>
+$stmt4-&gt;execute();</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q3–Q4 建库脚本）：</strong><ul>
 <li><code>define('DB_NAME', ...)</code>：定义常量；第一个参数是常量名，第二个是值，常量前面没有 <code>$</code>。</li>
 <li><code>'...'</code>：单引号字符串，里面的 <code>$</code> 不会被当成变量。</li>
@@ -228,13 +262,38 @@ $stmt4-&gt;execute();</code></pre></div>
       <div class="tip">双引号字符串里 <code>$</code> 要写成 <code>\$</code>，否则 bcrypt hash 会被 PHP 当变量处理。<code>password_verify('Admin$123', $hash)</code> 已实测返回 true。</div>
 
       <h3>Q5–Q8 Database.php</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>const MYSQL_DATABASE = 'final_f2026_answer';
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>// Q5 [1 mark]: put the SAME database name as DB_NAME in db/create_database.php
+    const MYSQL_DATABASE = '';
+
+    const DATA_SOURCE_NAME = 'mysql:dbname=' . self::MYSQL_DATABASE
+        . ';host=' . self::MYSQL_HOST . ':' . self::MYSQL_PORT;
+
+    private ?\PDO $connection = NULL;
+
+    public function getConnection(): ?\PDO
+    {
+        return $this->connection;
+    }
+
+    public function __construct()
+    {
+        try {
+            $connection = new \PDO(
+                // Q6 [2 marks]: DSN argument (use self::DATA_SOURCE_NAME)
+                // Q7 [1 mark]:  username argument (use self::MYSQL_USER)
+                // Q8 [1 mark]:  password argument (use self::MYSQL_PASSWORD)
+            );
+            $this->connection = $connection;
+        } catch (\Exception $e) {
+            print "Database::__construct() - error trying to create database connection";
+        }
+    }</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>const MYSQL_DATABASE = 'final_f2026_answer';
 
 $connection = new \PDO(
     self::DATA_SOURCE_NAME,
     self::MYSQL_USER,
     self::MYSQL_PASSWORD
-);</code></pre></div>
+);</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q5–Q8 Database.php）：</strong><ul>
 <li><code>const</code>：定义类常量，用类名或 <code>self</code> 访问，不能改值。</li>
 <li><code>MYSQL_DATABASE</code>：常量名；<code>'final_f2026_answer'</code> 是库名字符串，必须和 <code>DB_NAME</code> 一致。</li>
@@ -248,7 +307,12 @@ $connection = new \PDO(
 </ul></div>
 
       <h3>Q9 Controller.php</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>$this-&gt;twig-&gt;addGlobal('session', $_SESSION);</code></pre></div>
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>/*
+         * Q9 [2 marks]: make the session visible inside every Twig template.
+         *   Register $_SESSION as a Twig global named 'session'.
+         *   (This lets templates use: {% if session.username is defined %})
+         */
+        // TODO Q9: write your code here</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>$this-&gt;twig-&gt;addGlobal('session', $_SESSION);</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q9 Controller.php）：</strong><ul>
 <li><code>$this-&gt;twig</code>：当前控制器对象里的 Twig 环境属性。</li>
 <li><code>-&gt;</code>：调用对象的方法；<code>addGlobal(...)</code> 是 Twig 注册全局变量的方法。</li>
@@ -264,7 +328,18 @@ $connection = new \PDO(
       <p class="lead">四个私有类型属性 + 八个 getter/setter；校验只读 <code>INPUT_POST</code>，不碰 <code>$_POST</code>。</p>
 
       <h3>Q10–Q11 属性与方法</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>private int $id;
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>/*
+     * Q10 [4 marks]: declare the four entity properties, all PRIVATE and typed:
+     *   int $id, string $isbn, string $title, float $price
+     */
+    // TODO Q10: write your code here
+
+
+    /*
+     * Q11 [8 marks]: write a getter AND a setter for each of the four properties.
+     *   e.g. getId(): int / setId(int $id): void, getIsbn(), getTitle(), getPrice(), ...
+     */
+    // TODO Q11: write your code here</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>private int $id;
 private string $isbn;
 private string $title;
 private float $price;
@@ -276,7 +351,7 @@ public function setIsbn(string $isbn): void { $this-&gt;isbn = $isbn; }
 public function getTitle(): string { return $this-&gt;title; }
 public function setTitle(string $title): void { $this-&gt;title = $title; }
 public function getPrice(): float { return $this-&gt;price; }
-public function setPrice(float $price): void { $this-&gt;price = $price; }</code></pre></div>
+public function setPrice(float $price): void { $this-&gt;price = $price; }</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q10–Q11 Book 属性与方法）：</strong><ul>
 <li><code>private</code>：私有修饰符，只有本类内部能访问，外部改不了。</li>
 <li><code>int</code> / <code>string</code> / <code>float</code>：类型声明，属性必须存对应类型的数据。</li>
@@ -290,7 +365,18 @@ public function setPrice(float $price): void { $this-&gt;price = $price; }</code
 </ul></div>
 
       <h3>Q12 validate()</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>$errors = [];
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>/*
+         * Q12 [6 marks]: form validation for the Book entity.
+         *   Read the submitted fields with filter_input(INPUT_POST, ...):
+         *     - isbn:  must match /^\d{3}-\d-\d{2}-\d{6}-\d$/  (e.g. 978-0-12-345678-9)
+         *     - title: must NOT be empty
+         *     - price: must be a valid positive number
+         *   Return an array of error message strings (empty array when all valid).
+         *   Do NOT use $_POST.
+         */
+        // TODO Q12: write your code here
+
+        return [];</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>$errors = [];
 $isbn = filter_input(INPUT_POST, 'isbn') ?? '';
 $title = filter_input(INPUT_POST, 'title') ?? '';
 $price = filter_input(INPUT_POST, 'price') ?? '';
@@ -306,7 +392,7 @@ if (!is_numeric($price) || $price &lt;= 0) {
 }
 if (count($errors) &gt; 0) return $errors;
 
-return [];</code></pre></div>
+return [];</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q12 validate()）：</strong><ul>
 <li><code>public static function</code>：静态方法，用 <code>Book::validate()</code> 调用，不需要 new 对象。</li>
 <li><code>validate(): array</code>：返回数组，里面放错误文字。</li>
@@ -329,7 +415,17 @@ return [];</code></pre></div>
       <p class="lead">Repository 负责 SQL，Controller 负责校验、session 高亮 id 和跳转。</p>
 
       <h3>Q13 update()</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>if (NULL == $this-&gt;connection) return false;
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>/*
+     * Q13 [8 marks]: implement update().
+     *   - SQL: UPDATE book SET title = :title, isbn = :isbn, price = :price WHERE id = :id
+     *   - prepare(), then bindParam for :id (PDO::PARAM_INT), :title, :isbn, :price
+     *   - execute() inside try/catch; return true on success, false on PDOException
+     *   - return false immediately if $this->connection is NULL
+     */
+    public function update(Array $data): bool
+    {
+        // TODO Q13: write your code here
+    }</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>if (NULL == $this-&gt;connection) return false;
 $sql = 'UPDATE book SET title = :title, isbn = :isbn, price = :price WHERE id = :id';
 $stmt = $this-&gt;connection-&gt;prepare($sql);
 $stmt-&gt;bindParam(':id', $data['id'], \PDO::PARAM_INT);
@@ -340,7 +436,7 @@ try {
     return $stmt-&gt;execute();
 } catch (\PDOException $e) {
     return false;
-}</code></pre></div>
+}</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q13 update()）：</strong><ul>
 <li><code>if (NULL == $this-&gt;connection) return false;</code>：连接为空就返回 false；<code>==</code> 是等于比较，<code>NULL</code> 表示空值。</li>
 <li><code>UPDATE book SET title = :title, isbn = :isbn, price = :price WHERE id = :id</code>：SQL 更新语句；<code>:title</code> 等是命名占位符，防注入。</li>
@@ -351,11 +447,20 @@ try {
 </ul></div>
 
       <h3>Q14 delete()</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>if (NULL == $this-&gt;connection) return false;
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>/*
+     * Q14 [5 marks]: implement delete().
+     *   - SQL: DELETE FROM book WHERE id = :id   (NEVER forget the WHERE clause)
+     *   - prepare(), bindParam(':id', $id, \PDO::PARAM_INT), execute()
+     *   - return the boolean result of execute()
+     */
+    public function delete(int $id): bool
+    {
+        // TODO Q14: write your code here
+    }</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>if (NULL == $this-&gt;connection) return false;
 $sql = 'DELETE FROM book WHERE id = :id';
 $stmt = $this-&gt;connection-&gt;prepare($sql);
 $stmt-&gt;bindParam(':id', $id, \PDO::PARAM_INT);
-return $stmt-&gt;execute();</code></pre></div>
+return $stmt-&gt;execute();</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q14 delete()）：</strong><ul>
 <li><code>DELETE FROM book WHERE id = :id</code>：只删除 id 等于占位符值的那一行；<code>WHERE</code> 绝对不能漏。</li>
 <li><code>bindParam(':id', $id, \PDO::PARAM_INT)</code>：把参数 <code>$id</code> 按整数绑定到 <code>:id</code>。</li>
@@ -365,7 +470,17 @@ return $stmt-&gt;execute();</code></pre></div>
       <div class="tip"><span class="warn">致命扣分点：</span>DELETE 永远不能漏 <code>WHERE id = :id</code>，否则整张表被清空。</div>
 
       <h3>Q15 edit()</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>$book = $this-&gt;bookRepository-&gt;find($id);
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>/*
+     * Q15 [8 marks]: stage 1 of Update — load the book into an edit form.
+     *   - $book = $this->bookRepository->find($id)
+     *   - if NULL / empty: render error.html.twig with a message, then return
+     *   - build $data from getters: id, isbn, title, price
+     *   - render 'book/edit.html.twig' with ['errors' =&gt; [], 'data' =&gt; $data]
+     */
+    public function edit(int $id): void
+    {
+        // TODO Q15: write your code here
+    }</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>$book = $this-&gt;bookRepository-&gt;find($id);
 if (empty($book)) {
     print $this-&gt;twig-&gt;render('error.html.twig',
         ['message' =&gt; 'error - No book found with ID = ' . $id]);
@@ -375,7 +490,7 @@ $data = [
     'id' =&gt; $book-&gt;getId(), 'isbn' =&gt; $book-&gt;getIsbn(),
     'title' =&gt; $book-&gt;getTitle(), 'price' =&gt; $book-&gt;getPrice(),
 ];
-print $this-&gt;twig-&gt;render('book/edit.html.twig', ['errors' =&gt; [], 'data' =&gt; $data]);</code></pre></div>
+print $this-&gt;twig-&gt;render('book/edit.html.twig', ['errors' =&gt; [], 'data' =&gt; $data]);</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q15 edit()）：</strong><ul>
 <li><code>find($id)</code>：调用仓储按 id 查书；查不到返回 <code>NULL</code>。</li>
 <li><code>empty($book)</code>：NULL 会被当成空，条件成立就走错误分支。</li>
@@ -388,7 +503,18 @@ print $this-&gt;twig-&gt;render('book/edit.html.twig', ['errors' =&gt; [], 'data
 </ul></div>
 
       <h3>Q16 processEdit()</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>$errors = Book::validate();
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>/*
+     * Q16 [9 marks]: stage 2 of Update — process the submitted edit form.
+     *   - $errors = Book::validate()
+     *   - when no errors: call $this->bookRepository-&gt;update($data)
+     *       on success: $_SESSION['id'] = (int) $data['id'], redirect to /?action=books, exit
+     *       on failure: add an error such as 'Unable to update the book - ISBN may already exist'
+     *   - otherwise render 'book/edit.html.twig' with ['errors' =&gt; $errors, 'data' =&gt; $data]
+     */
+    public function processEdit(Array $data): void
+    {
+        // TODO Q16: write your code here
+    }</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>$errors = Book::validate();
 if (count($errors) === 0) {
     if ($this-&gt;bookRepository-&gt;update($data)) {
         $_SESSION['id'] = (int) $data['id'];
@@ -398,7 +524,7 @@ if (count($errors) === 0) {
     $errors[] = 'Unable to update the book - ISBN may already exist';
 }
 print $this-&gt;twig-&gt;render('book/edit.html.twig',
-    ['errors' =&gt; $errors, 'data' =&gt; $data]);</code></pre></div>
+    ['errors' =&gt; $errors, 'data' =&gt; $data]);</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q16 processEdit()）：</strong><ul>
 <li><code>Book::validate()</code>：<code>::</code> 调用静态方法，不需要先 new Book。</li>
 <li><code>count($errors) === 0</code>：<code>===</code> 是严格等于（值和类型都一样），这里判断是否没有错误。</li>
@@ -410,9 +536,17 @@ print $this-&gt;twig-&gt;render('book/edit.html.twig',
 </ul></div>
 
       <h3>Q17 delete()</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>$this-&gt;bookRepository-&gt;delete($id);
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>/*
+     * Q17 [4 marks]: Delete — call the repository then redirect.
+     *   - $this->bookRepository-&gt;delete($id)
+     *   - header('Location: /?action=books'); exit;
+     */
+    public function delete(int $id): void
+    {
+        // TODO Q17: write your code here
+    }</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>$this-&gt;bookRepository-&gt;delete($id);
 header('Location: /?action=books');
-exit;</code></pre></div>
+exit;</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q17 控制器 delete()）：</strong><ul>
 <li><code>$this-&gt;bookRepository-&gt;delete($id)</code>：先调用仓储真正执行 DELETE SQL。</li>
 <li><code>header('Location: /?action=books')</code>：告诉浏览器跳转到书单页；<code>?</code> 开始查询串，<code>action=books</code> 是键值对。</li>
@@ -426,7 +560,15 @@ exit;</code></pre></div>
       <p class="lead">认证三步：User 验 hash → UserRepository 查库 → UserController 写 session 并跳转。</p>
 
       <h3>Q18 User.php</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>return password_verify($passwordToVerify, $this-&gt;password);</code></pre></div>
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>/*
+     * Q18 [3 marks]: verify a submitted plaintext password against the stored hash.
+     *   The password hash in the database was created with password_hash().
+     *   Use the built-in PHP function that compares plaintext with a bcrypt hash.
+     */
+    public function verifyPassword(string $passwordToVerify)
+    {
+        // TODO Q18: write your code here
+    }</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>return password_verify($passwordToVerify, $this-&gt;password);</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q18 verifyPassword()）：</strong><ul>
 <li><code>password_verify(a, b)</code>：PHP 内置函数，拿明文 a 和 hash b 比对，返回 true/false。</li>
 <li><code>$passwordToVerify</code>：用户在登录表单输入的明文密码。</li>
@@ -436,7 +578,18 @@ exit;</code></pre></div>
 </ul></div>
 
       <h3>Q19 UserRepository.php</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>if (NULL == $this-&gt;connection) return NULL;
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>/*
+     * Q19 [8 marks]: find ONE user by username.
+     *   - if connection is NULL return NULL
+     *   - SQL: SELECT * FROM user WHERE username = :user
+     *   - prepare(), bindParam(':user', $username), execute()
+     *   - setFetchMode(\PDO::FETCH_CLASS, User::class), fetch()
+     *   - return NULL when nothing found, otherwise return the User object
+     */
+    public function find(string $username): ?User
+    {
+        // TODO Q19: write your code here
+    }</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>if (NULL == $this-&gt;connection) return NULL;
 $sql = 'SELECT * FROM user WHERE username = :user';
 $stmt = $this-&gt;connection-&gt;prepare($sql);
 $stmt-&gt;bindParam(':user', $username);
@@ -444,7 +597,7 @@ $stmt-&gt;execute();
 $stmt-&gt;setFetchMode(\PDO::FETCH_CLASS, User::class);
 $user = $stmt-&gt;fetch();
 if ($user == false) return NULL;
-return $user;</code></pre></div>
+return $user;</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q19 UserRepository::find()）：</strong><ul>
 <li><code>if (NULL == $this-&gt;connection) return NULL;</code>：没连接就返回空。</li>
 <li><code>SELECT * FROM user WHERE username = :user</code>：按用户名查一行；<code>*</code> 表示所有列。</li>
@@ -456,7 +609,20 @@ return $user;</code></pre></div>
 </ul></div>
 
       <h3>Q20 UserController.php</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>$username = $data['username'] ?? '';
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>/*
+     * Q20 [9 marks]: process the login form.
+     *   - take $data['username'] and $data['password'] (use ?? '' for safety)
+     *   - $user = $this->userRepository-&gt;find($username)
+     *   - if username === 'admin' AND $user exists AND $user-&gt;verifyPassword($password):
+     *       start the session if session_status() === PHP_SESSION_NONE
+     *       set $_SESSION['username'] = $username
+     *       header('Location: /?action=books'); exit;
+     *   - if login fails, simply return (Application will show the error message)
+     */
+    public function processLogin(Array $data): void
+    {
+        // TODO Q20: write your code here
+    }</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>$username = $data['username'] ?? '';
 $password = $data['password'] ?? '';
 $user = $this-&gt;userRepository-&gt;find($username);
 
@@ -467,7 +633,7 @@ if ($username === 'admin' &amp;&amp; $user &amp;&amp; $user-&gt;verifyPassword($
     $_SESSION['username'] = $username;
     header('Location: /?action=books');
     exit;
-}</code></pre></div>
+}</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q20 processLogin()）：</strong><ul>
 <li><code>$data['username'] ?? ''</code>：数组里没有 username 就用空串，避免报错。</li>
 <li><code>find($username)</code>：去数据库找这个用户。</li>
@@ -486,14 +652,31 @@ if ($username === 'admin' &amp;&amp; $user &amp;&amp; $user-&gt;verifyPassword($
       <p class="lead">Application 是入口大脑：先补 UserController 属性，再取 action、拦未登录请求，最后补 login/logout 与 CRUD 分支。</p>
 
       <h3>Q21 属性与构造</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>private UserController $userController;
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>private DefaultController $defaultController;
+    private BookController $bookController;
+
+    /*
+     * Q21 [4 marks]: LAST WEEK'S ERROR (Lecture 10 slide 6):
+     *   "We did not set the UserController in the Application.php"
+     *   - declare a private typed property for UserController above
+     *   - instantiate it inside the constructor below
+     */
+    // TODO Q21a: declare the property here
+
+
+    public function __construct()
+    {
+        $this->defaultController = new DefaultController();
+        $this->bookController = new BookController();
+        // TODO Q21b: instantiate the UserController here
+    }</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>private UserController $userController;
 
 public function __construct()
 {
     $this-&gt;defaultController = new DefaultController();
     $this-&gt;bookController = new BookController();
     $this-&gt;userController = new UserController();
-}</code></pre></div>
+}</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q21 Application 属性与构造）：</strong><ul>
 <li><code>private UserController $userController;</code>：私有的、类型为 UserController 的属性。</li>
 <li><code>public function __construct()</code>：构造函数，执行 <code>new Application()</code> 时自动调用。</li>
@@ -503,7 +686,22 @@ public function __construct()
 </ul></div>
 
       <h3>Q22–Q23 取 action + 保护</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>$action = filter_input(INPUT_GET, 'action') ?? '';
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>/*
+         * Q22 [2 marks]: get the action from the URL with filter_input(INPUT_GET, 'action').
+         *   Write the statement below; the existing code expects a variable named $action.
+         */
+        // TODO Q22: write your code here
+
+        $isPostSubmission = ($_SERVER['REQUEST_METHOD'] === 'POST');
+
+        /*
+         * Q23 [6 marks]: protect the secured actions.
+         *   - build $protectedActions = ['books','create','processCreate','show','edit','processEdit','delete']
+         *   - get the logged-in username from the session with $_SESSION['username'] ?? ''
+         *   - if the action is in the list AND the username is NOT 'admin',
+         *     redirect to '/' with header() and exit
+         */
+        // TODO Q23: write your code here</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>$action = filter_input(INPUT_GET, 'action') ?? '';
 $isPostSubmission = ($_SERVER['REQUEST_METHOD'] === 'POST');
 
 $protectedActions = ['books', 'create', 'processCreate', 'show', 'edit', 'processEdit', 'delete'];
@@ -511,7 +709,7 @@ $username = $_SESSION['username'] ?? '';
 if (in_array($action, $protectedActions, true) &amp;&amp; $username !== 'admin') {
     header('Location: /');
     exit;
-}</code></pre></div>
+}</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q22–Q23 取 action 与权限保护）：</strong><ul>
 <li><code>filter_input(INPUT_GET, 'action') ?? ''</code>：从 URL 的查询串读 <code>?action=xxx</code>；没有就空串。</li>
 <li><code>$_SERVER['REQUEST_METHOD'] === 'POST'</code>：<code>$_SERVER</code> 是服务器信息超全局数组；这里判断是不是 POST 提交。</li>
@@ -523,7 +721,18 @@ if (in_array($action, $protectedActions, true) &amp;&amp; $username !== 'admin')
 </ul></div>
 
       <h3>Q24 login / logout</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>case 'login':
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>/*
+             * Q24 [8 marks]: Authentication actions.
+             *   case 'login':
+             *     - if POST: build $formData with username and password from INPUT_POST,
+             *       call $this->userController-&gt;processLogin($formData),
+             *       then show homepage('Wrong username or password') if login failed
+             *     - else show homepage('')  (first visit, display the login form)
+             *   case 'logout':
+             *     - unset $_SESSION['username'], session_destroy(),
+             *       header('Location: /'), exit
+             */
+            // TODO Q24: add case 'login' and case 'logout' here</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>case 'login':
     if ($isPostSubmission) {
         $formData = [
             'username' =&gt; filter_input(INPUT_POST, 'username') ?? '',
@@ -540,7 +749,7 @@ case 'logout':
     unset($_SESSION['username']);
     session_destroy();
     header('Location: /');
-    exit;</code></pre></div>
+    exit;</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q24 login / logout）：</strong><ul>
 <li><code>case 'login':</code>：switch 中匹配 action 等于 login 的分支。</li>
 <li><code>if ($isPostSubmission)</code>：只有 POST 才处理表单；GET 第一次进来显示空表单。</li>
@@ -554,7 +763,20 @@ case 'logout':
 </ul></div>
 
       <h3>Q25 edit / processEdit / delete</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>case 'edit':
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>/*
+             * Q25 [12 marks]: Update + Delete actions (NOT tested in Quiz 2).
+             *   case 'edit':
+             *     - $id = (int) filter_input(INPUT_GET, 'id', FILTER_SANITIZE_NUMBER_INT)
+             *     - if $id &gt; 0 call $this->bookController-&gt;edit($id), else error('Please provide the id')
+             *   case 'processEdit':
+             *     - call $this->bookController-&gt;processEdit($this-&gt;getBookFormData())
+             *   case 'delete':
+             *     - $id = (int) filter_input(INPUT_POST, 'id', FILTER_SANITIZE_NUMBER_INT)
+             *     - only when $isPostSubmission AND $id &gt; 0 call $this->bookController-&gt;delete($id),
+             *       otherwise error('Please provide the id')
+             *   Remember: every case ends with break;
+             */
+            // TODO Q25: add case 'edit', 'processEdit' and 'delete' here</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>case 'edit':
     $id = (int) filter_input(INPUT_GET, 'id', FILTER_SANITIZE_NUMBER_INT);
     if ($id &gt; 0) {
         $this-&gt;bookController-&gt;edit($id);
@@ -574,7 +796,7 @@ case 'delete':
     } else {
         $this-&gt;defaultController-&gt;error('Please provide the id');
     }
-    break;</code></pre></div>
+    break;</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q25 edit / processEdit / delete 路由）：</strong><ul>
 <li><code>(int) filter_input(...)</code>：<code>(int)</code> 强制转整数；<code>FILTER_SANITIZE_NUMBER_INT</code> 只保留数字和正负号。</li>
 <li><code>$id &gt; 0</code>：id 必须大于 0 才有效，否则调用 <code>error('Please provide the id')</code>。</li>
@@ -591,7 +813,24 @@ case 'delete':
       <p class="lead">模板只负责显示。靠第 Q9 步注册的全局 <code>session</code> 判断登录状态。</p>
 
       <h3>Q26 base.html.twig 导航</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>{% if session.username is defined %}
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>&lt;li class="nav-item"&gt;
+        &lt;a class="nav-link {% block bookLink %}{% endblock %}"
+           href="/?action=books"&gt;Book List page&lt;/a&gt;
+    &lt;/li&gt;
+    &lt;li class="nav-item"&gt;
+        &lt;a class="nav-link {% block addBookLink %}{% endblock %}"
+           href="/?action=create"&gt;Add New Book&lt;/a&gt;
+    &lt;/li&gt;
+
+    {#
+      Q26 [5 marks]: Authentication in the navigation bar (Lecture 10 slide 14:
+        "Modify the tab menu to protect secured pages" and "to have logout link").
+        - Wrap the Book List and Add New Book links above in
+          {% if session.username is defined %} ... {% endif %} so guests cannot see them.
+        - Add a Logout link pointing to /?action=logout, visible only when logged in.
+        - When logged in, display the username in the nav.
+    #}
+    {# TODO Q26: write your code here #}</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>{% if session.username is defined %}
 &lt;li class="nav-item"&gt;
     &lt;a class="nav-link {% block bookLink %}{% endblock %}"
        href="/?action=books"&gt;Book List page&lt;/a&gt;
@@ -603,7 +842,7 @@ case 'delete':
 &lt;li class="nav-item"&gt;
     &lt;a class="nav-link" href="/?action=logout"&gt;Logout ({{ session.username }})&lt;/a&gt;
 &lt;/li&gt;
-{% endif %}</code></pre></div>
+{% endif %}</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q26 base.html.twig 导航）：</strong><ul>
 <li><code>{% if ... %} ... {% endif %}</code>：Twig 条件标签，只有条件成立才输出中间内容。</li>
 <li><code>session.username is defined</code>：<code>is defined</code> 是 Twig 测试，判断会话里有没有 username。</li>
@@ -615,7 +854,18 @@ case 'delete':
 </ul></div>
 
       <h3>Q27 home.html.twig</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>{% if session.username is defined %}
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>{#
+      Q27 [7 marks]: show the page according to login state.
+        - When the visitor IS logged in (session.username is defined):
+            show "Logged in as &lt;strong&gt;{{ session.username }}&lt;/strong&gt;"
+            and a button/link to /?action=books.
+        - Otherwise (else branch): show a login form with:
+            method="POST", action="/?action=login",
+            inputs named "username" and "password" (password type="password"),
+            and a submit button.
+      Write your Twig code below.
+    #}
+    {# TODO Q27: write your code here #}</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>{% if session.username is defined %}
     &lt;p class="alert alert-success"&gt;Logged in as &lt;strong&gt;{{ session.username }}&lt;/strong&gt;&lt;/p&gt;
     &lt;a href="/?action=books" class="btn btn-primary"&gt;Go to Book List page&lt;/a&gt;
 {% else %}
@@ -630,7 +880,7 @@ case 'delete':
         &lt;/div&gt;
         &lt;button type="submit" class="btn btn-primary"&gt;Login&lt;/button&gt;
     &lt;/form&gt;
-{% endif %}</code></pre></div>
+{% endif %}</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q27 home.html.twig）：</strong><ul>
 <li><code>{% if %} ... {% else %} ... {% endif %}</code>：登录显示一页，未登录显示另一页。</li>
 <li><code>&lt;strong&gt;{{ session.username }}&lt;/strong&gt;</code>：<code>&lt;strong&gt;</code> 加粗，<code>{{ }}</code> 输出用户名。</li>
@@ -643,14 +893,23 @@ case 'delete':
 </ul></div>
 
       <h3>Q28 list.html.twig 的 Edit / Delete 单元格</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>&lt;td&gt;&lt;a href="/?action=edit&amp;id={{ book.id }}" class="btn btn-warning btn-sm"&gt;Edit&lt;/a&gt;&lt;/td&gt;
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>{#
+                  Q28 [8 marks]: add the Edit link and the Delete button.
+                    - Edit: GET link to /?action=edit&amp;id={{ book.id }}
+                    - Delete: a form with
+                        method="POST", action="/?action=delete",
+                        onsubmit="return confirm('Delete this book?');",
+                        a hidden input named "id" holding book.id,
+                        and a submit button.
+                #}
+                {# TODO Q28: write your code here #}</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>&lt;td&gt;&lt;a href="/?action=edit&amp;id={{ book.id }}" class="btn btn-warning btn-sm"&gt;Edit&lt;/a&gt;&lt;/td&gt;
 &lt;td&gt;
     &lt;form method="POST" action="/?action=delete"
           onsubmit="return confirm('Delete this book?');"&gt;
         &lt;input type="hidden" name="id" value="{{ book.id }}"&gt;
         &lt;button type="submit" class="btn btn-danger btn-sm"&gt;Delete&lt;/button&gt;
     &lt;/form&gt;
-&lt;/td&gt;</code></pre></div>
+&lt;/td&gt;</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q28 list.html.twig 的 Edit / Delete）：</strong><ul>
 <li><code>href="/?action=edit&amp;id={{ book.id }}"</code>：查询串有两个参数，<code>&amp;</code> 分隔；<code>{{ book.id }}</code> 输出当前书的 id。</li>
 <li><code>class="btn btn-warning btn-sm"</code>：Bootstrap 小号黄色按钮样式。</li>
@@ -661,11 +920,17 @@ case 'delete':
 </ul></div>
 
       <h3>Q29 create.html.twig 错误块</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>{% if errors is not empty %}
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>{#
+      Q29 [5 marks]: display validation errors.
+        When the 'errors' array is not empty, print each message inside
+        &lt;div class="alert alert-danger"&gt;&lt;ul&gt;&lt;li&gt;...&lt;/li&gt;&lt;/ul&gt;&lt;/div&gt;.
+        Use Twig syntax: {% if errors is not empty %} and {% for error in errors %}.
+    #}
+    {# TODO Q29: write your code here #}</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>{% if errors is not empty %}
     &lt;div class="alert alert-danger"&gt;&lt;ul&gt;
         {% for error in errors %}&lt;li&gt;{{ error }}&lt;/li&gt;{% endfor %}
     &lt;/ul&gt;&lt;/div&gt;
-{% endif %}</code></pre></div>
+{% endif %}</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q29 create.html.twig 错误块）：</strong><ul>
 <li><code>{% if errors is not empty %}</code>：只有当 errors 数组非空才显示；<code>is not empty</code> 是 Twig 测试。</li>
 <li><code>&lt;div class="alert alert-danger"&gt;</code>：Bootstrap 红色警告框。</li>
@@ -675,7 +940,20 @@ case 'delete':
 </ul></div>
 
       <h3>Q30 edit.html.twig 表单</h3>
-      <div class="cmd"><button class="copy">复制</button><pre><code>&lt;input type="hidden" name="id" value="{{ data.id|default('') }}"&gt;
+      <div class="compare"><div class="cmd original"><span class="label">原题 · Final_F2026</span><pre><code>{# You may reuse the same error block as in create.html.twig (Q29). #}
+
+    {#
+      Q30 [9 marks]: complete the edit form.
+        - form: method="POST", action="/?action=processEdit"
+        - inputs for isbn, title and price, each pre-filled from data
+          (hint: value="{{ data.isbn|default('') }}" etc.)
+        - a HIDDEN input named "id" with value="{{ data.id|default('') }}"
+          (the id must be submitted so update() knows which row to change)
+        - submit button labelled "Update book" and a Cancel link to /?action=books
+    #}
+    &lt;form method="POST" action="/?action=processEdit"&gt;
+        {# TODO Q30: write your code here #}
+    &lt;/form&gt;</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>&lt;input type="hidden" name="id" value="{{ data.id|default('') }}"&gt;
 &lt;div class="mb-3"&gt;
     &lt;label for="isbn"&gt;ISBN&lt;/label&gt;
     &lt;input name="isbn" id="isbn" class="form-control"
@@ -692,7 +970,7 @@ case 'delete':
            value="{{ data.price|default('') }}" placeholder="99.99"&gt;
 &lt;/div&gt;
 &lt;button type="submit" class="btn btn-success"&gt;Update book&lt;/button&gt;
-&lt;a href="/?action=books" class="btn btn-secondary"&gt;Cancel&lt;/a&gt;</code></pre></div>
+&lt;a href="/?action=books" class="btn btn-secondary"&gt;Cancel&lt;/a&gt;</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q30 edit.html.twig 表单）：</strong><ul>
 <li><code>&lt;input type="hidden" name="id" value="{{ data.id|default('') }}"&gt;</code>：隐藏 id 必须提交；<code>|default('')</code> 是 Twig 过滤器，变量不存在时用空串。</li>
 <li><code>name="isbn"</code> / <code>name="title"</code> / <code>name="price"</code>：字段名，对应 PHP 里 <code>getBookFormData()</code> 读取的名字。</li>
