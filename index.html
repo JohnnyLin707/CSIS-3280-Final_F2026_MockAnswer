@@ -60,6 +60,10 @@
   .tip.good{background:#ecfdf5;border-color:var(--green)}
   .check{display:flex;align-items:center;gap:9px;margin-top:8px;font-size:14px;cursor:pointer;color:var(--muted)}
   .check input{width:17px;height:17px;accent-color:var(--green);cursor:pointer}
+  .explain{background:#f8fafc;border:1px dashed var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:12px 16px;margin:10px 0 18px;font-size:13.5px}
+  .explain ul{margin:8px 0 0;padding-left:20px}
+  .explain li{margin:4px 0}
+  .explain code{background:#eef2ff;color:#3730a3;padding:1px 5px;border-radius:4px}
   footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 20px 40px}
   @media(max-width:820px){.layout{grid-template-columns:1fr}.sidebar{position:static}h1{font-size:26px}}
 </style>
@@ -104,6 +108,14 @@ composer install
 composer dump-autoload
 php db/create_database.php
 php -S localhost:8000 -t public</code></pre></div>
+      <div class="explain"><strong>逐词解释（运行命令）：</strong><ul>
+<li><code>cd "路径"</code>：change directory，切换当前目录；双引号包住带空格和撇号的路径。</li>
+<li><code>composer install</code>：按 <code>composer.json</code> 安装依赖，生成 <code>vendor/autoload.php</code>。</li>
+<li><code>composer dump-autoload</code>：重新生成类自动加载映射；题面 Q1 要求执行。</li>
+<li><code>php db/create_database.php</code>：用 PHP 解释器运行建库脚本，创建库和表。</li>
+<li><code>php -S localhost:8000 -t public</code>：启动 PHP 内置服务器；<code>-S</code> 后是地址:端口，<code>-t</code> 指定网站根目录为 public。</li>
+<li>换行表示一条命令执行完再执行下一条；PowerShell 里路径必须用双引号包住。</li>
+</ul></div>
       <table>
         <thead><tr><th>项目</th><th>值</th></tr></thead>
         <tbody>
@@ -159,12 +171,32 @@ php -S localhost:8000 -t public</code></pre></div>
         "twig/twig": "^3.31"
     }
 }</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q1 composer.json）：</strong><ul>
+<li><code>{ }</code>：JSON 的对象大括号，里面是“键: 值” pairs。</li>
+<li><code>"autoload"</code>：Composer 的自动加载配置段；不用手写 require 每个类。</li>
+<li><code>"psr-4"</code>：一种 PHP 自动加载标准：命名空间前缀对应一个文件夹。</li>
+<li><code>"CSIS3280Final\\"</code>：命名空间前缀。JSON 里写两个反斜杠才表示一个 <code>\</code>，对应 PHP 里的 <code>CSIS3280Final\</code>。</li>
+<li><code>"src"</code>：类文件所在目录；<code>Application.php</code> 等都在 src 里。</li>
+<li><code>"require"</code>：项目依赖列表。</li>
+<li><code>"twig/twig": "^3.31"</code>：Twig 包名；<code>^3.31</code> 表示允许 3.31 及以上、但不到 4.0 的版本。</li>
+<li><code>:</code> 分隔键和值，<code>,</code> 分隔不同条目，<code>;</code> 在 PHP 里才是语句结束。</li>
+</ul></div>
 
       <h3>Q2 public/index.php</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>use CSIS3280Final\Application;
 session_start();
 $app = new Application();
 $app-&gt;run();</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q2 public/index.php）：</strong><ul>
+<li><code>use</code>：导入另一个命名空间的类，下面才能简写 <code>Application</code>。</li>
+<li><code>CSIS3280Final\Application</code>：完整类名，<code>\</code> 是命名空间分隔符。</li>
+<li><code>session_start()</code>：启动或恢复 PHP 会话，让 <code>$_SESSION</code> 可用；必须在创建 Application 之前。</li>
+<li><code>$app</code>：PHP 变量都必须以 <code>$</code> 开头。</li>
+<li><code>new</code>：创建对象（实例化类）。</li>
+<li><code>-&gt;</code>：对象成员访问符，这里用来调用对象的方法。</li>
+<li><code>run()</code>：Application 的入口方法，负责分发请求。</li>
+<li><code>()</code>：调用函数/方法时写的括号；<code>;</code> 表示语句结束。</li>
+</ul></div>
 
       <h3>Q3–Q4 建库脚本</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>define('DB_NAME', 'final_f2026_answer');
@@ -179,6 +211,19 @@ $stmt4-&gt;execute();
 $sql = "INSERT INTO user (username, password) VALUES ('admin', '\$2y\$10\$3Jhs/1.M49BgQhVreSDBeu8z0mFsDuT2.ewqDgyMt1pU4rfMFK13i')";
 $stmt4 = $connection-&gt;prepare($sql);
 $stmt4-&gt;execute();</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q3–Q4 建库脚本）：</strong><ul>
+<li><code>define('DB_NAME', ...)</code>：定义常量；第一个参数是常量名，第二个是值，常量前面没有 <code>$</code>。</li>
+<li><code>'...'</code>：单引号字符串，里面的 <code>$</code> 不会被当成变量。</li>
+<li><code>CREATE TABLE IF NOT EXISTS user</code>：SQL 建表；表已存在就跳过，不报错。</li>
+<li><code>id integer PRIMARY KEY AUTO_INCREMENT</code>：id 是整数主键，插入时自动递增。</li>
+<li><code>username text</code> / <code>password text</code>：两个文本字段。</li>
+<li><code>.</code>：PHP 字符串连接符，把几段 SQL 拼成一句。</li>
+<li><code>$sql</code>：存 SQL 文本的变量；<code>$connection</code> 是 PDO 连接对象。</li>
+<li><code>prepare($sql)</code>：预编译 SQL，配合占位符防 SQL 注入；<code>execute()</code> 才真正执行。</li>
+<li><code>$stmt4</code>：语句对象变量，建表和插入可以复用同一个名字。</li>
+<li><code>"..."</code>：双引号字符串会解析 <code>$变量</code>，所以 bcrypt hash 里的 <code>$</code> 写成 <code>\$</code>，否则会被 PHP 吃掉。</li>
+<li><code>INSERT INTO user (username, password) VALUES (...)</code>：向 user 表插入一行；<code>admin</code> 是用户名，后面长串是密码 hash。</li>
+</ul></div>
       <div class="tip">双引号字符串里 <code>$</code> 要写成 <code>\$</code>，否则 bcrypt hash 会被 PHP 当变量处理。<code>password_verify('Admin$123', $hash)</code> 已实测返回 true。</div>
 
       <h3>Q5–Q8 Database.php</h3>
@@ -189,9 +234,28 @@ $connection = new \PDO(
     self::MYSQL_USER,
     self::MYSQL_PASSWORD
 );</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q5–Q8 Database.php）：</strong><ul>
+<li><code>const</code>：定义类常量，用类名或 <code>self</code> 访问，不能改值。</li>
+<li><code>MYSQL_DATABASE</code>：常量名；<code>'final_f2026_answer'</code> 是库名字符串，必须和 <code>DB_NAME</code> 一致。</li>
+<li><code>self::</code>：在类内部访问本类成员；<code>::</code> 叫范围解析符。</li>
+<li><code>DATA_SOURCE_NAME</code>：DSN 常量，拼出 <code>mysql:dbname=...;host=...:3306</code>。</li>
+<li><code>new \PDO(...)</code>：创建 PDO 对象；开头的 <code>\</code> 表示全局命名空间里的 PDO 类。</li>
+<li>三个实参依次是：<code>self::DATA_SOURCE_NAME</code>（DSN）、<code>self::MYSQL_USER</code>（用户名）、<code>self::MYSQL_PASSWORD</code>（密码）。</li>
+<li><code>try { ... } catch (\Exception $e) { ... }</code>：try 里出错会跳到 catch；<code>$e</code> 是异常对象。</li>
+<li><code>$this-&gt;connection</code>：<code>$this</code> 代表当前对象，<code>-&gt;</code> 访问它的属性。</li>
+<li><code>?\PDO</code>：可空类型，值可以是 PDO 对象或 <code>NULL</code>。</li>
+</ul></div>
 
       <h3>Q9 Controller.php</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>$this-&gt;twig-&gt;addGlobal('session', $_SESSION);</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q9 Controller.php）：</strong><ul>
+<li><code>$this-&gt;twig</code>：当前控制器对象里的 Twig 环境属性。</li>
+<li><code>-&gt;</code>：调用对象的方法；<code>addGlobal(...)</code> 是 Twig 注册全局变量的方法。</li>
+<li><code>'session'</code>：模板里使用的全局名字，Twig 中写 <code>session.username</code>。</li>
+<li><code>$_SESSION</code>：PHP 超全局数组，存放当前会话数据（如登录名）。</li>
+<li><code>addGlobal('session', $_SESSION)</code>：把整个会话数组挂到 Twig，所有模板都能读。</li>
+<li><code>()</code> 传参，<code>;</code> 结束语句。</li>
+</ul></div>
     </section>
 
     <section class="step" id="step4">
@@ -212,6 +276,17 @@ public function getTitle(): string { return $this-&gt;title; }
 public function setTitle(string $title): void { $this-&gt;title = $title; }
 public function getPrice(): float { return $this-&gt;price; }
 public function setPrice(float $price): void { $this-&gt;price = $price; }</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q10–Q11 Book 属性与方法）：</strong><ul>
+<li><code>private</code>：私有修饰符，只有本类内部能访问，外部改不了。</li>
+<li><code>int</code> / <code>string</code> / <code>float</code>：类型声明，属性必须存对应类型的数据。</li>
+<li><code>$id</code> / <code>$isbn</code> / <code>$title</code> / <code>$price</code>：四个属性名，PHP 属性前必须写 <code>$</code>。</li>
+<li><code>public function</code>：公共方法，外部可以调用。</li>
+<li><code>getId(): int</code>：方法名 getId，冒号后的 <code>int</code> 是返回类型。</li>
+<li><code>return $this-&gt;id;</code>：返回当前对象的 id 属性。</li>
+<li><code>setId(int $id): void</code>：参数 <code>int $id</code> 必须是整数；<code>: void</code> 表示没有返回值。</li>
+<li><code>$this-&gt;id = $id;</code>：把参数的值赋给属性；<code>=</code> 是赋值号，不是比较。</li>
+<li><code>{ }</code>：函数体；<code>;</code>：每条语句结束。</li>
+</ul></div>
 
       <h3>Q12 validate()</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>$errors = [];
@@ -231,6 +306,20 @@ if (!is_numeric($price) || $price &lt;= 0) {
 if (count($errors) &gt; 0) return $errors;
 
 return [];</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q12 validate()）：</strong><ul>
+<li><code>public static function</code>：静态方法，用 <code>Book::validate()</code> 调用，不需要 new 对象。</li>
+<li><code>validate(): array</code>：返回数组，里面放错误文字。</li>
+<li><code>$errors = []</code>：<code>[]</code> 是空数组。</li>
+<li><code>filter_input(INPUT_POST, 'isbn')</code>：从 POST 表单按名字 isbn 取值；<code>INPUT_POST</code> 是 PHP 常量。</li>
+<li><code>?? ''</code>：空合并运算符；左边是 null 时用右边空字符串。</li>
+<li><code>preg_match('/^\d{3}-\d-\d{2}-\d{6}-\d$/', $isbn)</code>：正则匹配。两个 <code>/</code> 是定界符；<code>^</code> 开头、<code>$</code> 结尾；<code>\d</code> 是数字；<code>{3}</code> 重复 3 次；<code>-</code> 是普通连字符。</li>
+<li><code>!</code>：逻辑非，<code>!preg_match(...)</code> 表示“不匹配”。</li>
+<li><code>empty($title)</code>：判断标题是否为空。</li>
+<li><code>is_numeric($price)</code>：判断价格是不是数字（或数字字符串）。</li>
+<li><code>||</code>：逻辑或；<code>&lt;=</code>：小于等于；<code>&gt; 0</code>：大于 0。</li>
+<li><code>$errors[] = '...'</code>：往数组末尾追加一条错误。</li>
+<li><code>count($errors) &gt; 0</code>：错误条数大于 0；<code>return $errors;</code> 提前返回错误数组；最后 <code>return [];</code> 表示校验通过。</li>
+</ul></div>
       <div class="tip good">ISBN 正则必须写成 <code>/^\d{3}-\d-\d{2}-\d{6}-\d$/</code>，示例值 <code>978-0-12-345678-9</code>。price 为 <code>0</code> 或负数都要报错。</div>
     </section>
 
@@ -251,6 +340,14 @@ try {
 } catch (\PDOException $e) {
     return false;
 }</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q13 update()）：</strong><ul>
+<li><code>if (NULL == $this-&gt;connection) return false;</code>：连接为空就返回 false；<code>==</code> 是等于比较，<code>NULL</code> 表示空值。</li>
+<li><code>UPDATE book SET title = :title, isbn = :isbn, price = :price WHERE id = :id</code>：SQL 更新语句；<code>:title</code> 等是命名占位符，防注入。</li>
+<li><code>prepare($sql)</code>：预编译；<code>bindParam()</code>：把 PHP 变量绑定到占位符。</li>
+<li><code>$data['id']</code>：读关联数组里键为 id 的元素；<code>\PDO::PARAM_INT</code>：告诉 PDO 按整数处理。</li>
+<li><code>try { ... } catch (\PDOException $e) { ... }</code>：数据库出错时跳到 catch，不崩页面。</li>
+<li><code>return $stmt-&gt;execute();</code>：执行 SQL 并返回 true/false。</li>
+</ul></div>
 
       <h3>Q14 delete()</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>if (NULL == $this-&gt;connection) return false;
@@ -258,6 +355,12 @@ $sql = 'DELETE FROM book WHERE id = :id';
 $stmt = $this-&gt;connection-&gt;prepare($sql);
 $stmt-&gt;bindParam(':id', $id, \PDO::PARAM_INT);
 return $stmt-&gt;execute();</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q14 delete()）：</strong><ul>
+<li><code>DELETE FROM book WHERE id = :id</code>：只删除 id 等于占位符值的那一行；<code>WHERE</code> 绝对不能漏。</li>
+<li><code>bindParam(':id', $id, \PDO::PARAM_INT)</code>：把参数 <code>$id</code> 按整数绑定到 <code>:id</code>。</li>
+<li><code>$stmt-&gt;execute()</code>：执行预编译语句；<code>return</code> 把执行结果（布尔值）返回给调用者。</li>
+<li><code>if (NULL == ...) return false;</code>：没有数据库连接时安全退出。</li>
+</ul></div>
       <div class="tip"><span class="warn">致命扣分点：</span>DELETE 永远不能漏 <code>WHERE id = :id</code>，否则整张表被清空。</div>
 
       <h3>Q15 edit()</h3>
@@ -272,6 +375,16 @@ $data = [
     'title' =&gt; $book-&gt;getTitle(), 'price' =&gt; $book-&gt;getPrice(),
 ];
 print $this-&gt;twig-&gt;render('book/edit.html.twig', ['errors' =&gt; [], 'data' =&gt; $data]);</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q15 edit()）：</strong><ul>
+<li><code>find($id)</code>：调用仓储按 id 查书；查不到返回 <code>NULL</code>。</li>
+<li><code>empty($book)</code>：NULL 会被当成空，条件成立就走错误分支。</li>
+<li><code>print</code>：输出内容到浏览器。</li>
+<li><code>$this-&gt;twig-&gt;render('error.html.twig', ['message' =&gt; ...])</code>：渲染错误模板；<code>=&gt;</code> 把键 message 映射到值。</li>
+<li><code>return;</code>：提前结束方法，不再执行后面的代码。</li>
+<li><code>$data = [ ... ]</code>：关联数组，准备给表单预填值。</li>
+<li><code>getId()</code> / <code>getIsbn()</code> / <code>getTitle()</code> / <code>getPrice()</code>：调用 getter 取出属性值。</li>
+<li>最后 <code>render('book/edit.html.twig', ['errors' =&gt; [], 'data' =&gt; $data])</code>：空错误数组 + 数据一起传给模板。</li>
+</ul></div>
 
       <h3>Q16 processEdit()</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>$errors = Book::validate();
@@ -285,11 +398,26 @@ if (count($errors) === 0) {
 }
 print $this-&gt;twig-&gt;render('book/edit.html.twig',
     ['errors' =&gt; $errors, 'data' =&gt; $data]);</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q16 processEdit()）：</strong><ul>
+<li><code>Book::validate()</code>：<code>::</code> 调用静态方法，不需要先 new Book。</li>
+<li><code>count($errors) === 0</code>：<code>===</code> 是严格等于（值和类型都一样），这里判断是否没有错误。</li>
+<li><code>update($data)</code>：更新数据库，成功返回 true。</li>
+<li><code>$_SESSION['id'] = (int) $data['id'];</code>：<code>(int)</code> 强制转整数，存进会话让列表页高亮刚改的行。</li>
+<li><code>header('Location: /?action=books')</code>：发送跳转响应头；<code>exit</code>：立刻停止脚本。</li>
+<li><code>$errors[] = '...'</code>：更新失败时追加一条错误文字。</li>
+<li><code>render(..., ['errors' =&gt; $errors, 'data' =&gt; $data])</code>：把错误和原数据回填到编辑表单。</li>
+</ul></div>
 
       <h3>Q17 delete()</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>$this-&gt;bookRepository-&gt;delete($id);
 header('Location: /?action=books');
 exit;</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q17 控制器 delete()）：</strong><ul>
+<li><code>$this-&gt;bookRepository-&gt;delete($id)</code>：先调用仓储真正执行 DELETE SQL。</li>
+<li><code>header('Location: /?action=books')</code>：告诉浏览器跳转到书单页；<code>?</code> 开始查询串，<code>action=books</code> 是键值对。</li>
+<li><code>exit</code>：跳转后停止，避免后面代码继续执行。</li>
+<li><code>int $id</code>：参数类型必须是整数，<code>void</code> 表示无返回值。</li>
+</ul></div>
     </section>
 
     <section class="step" id="step6">
@@ -298,6 +426,13 @@ exit;</code></pre></div>
 
       <h3>Q18 User.php</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>return password_verify($passwordToVerify, $this-&gt;password);</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q18 verifyPassword()）：</strong><ul>
+<li><code>password_verify(a, b)</code>：PHP 内置函数，拿明文 a 和 hash b 比对，返回 true/false。</li>
+<li><code>$passwordToVerify</code>：用户在登录表单输入的明文密码。</li>
+<li><code>$this-&gt;password</code>：当前 User 对象里的密码 hash（来自数据库）。</li>
+<li><code>return</code>：把比对结果返回给 <code>processLogin()</code> 判断。</li>
+<li><code>string</code>：参数必须是字符串；<code>()</code> 传参，<code>;</code> 结束。</li>
+</ul></div>
 
       <h3>Q19 UserRepository.php</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>if (NULL == $this-&gt;connection) return NULL;
@@ -309,6 +444,15 @@ $stmt-&gt;setFetchMode(\PDO::FETCH_CLASS, User::class);
 $user = $stmt-&gt;fetch();
 if ($user == false) return NULL;
 return $user;</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q19 UserRepository::find()）：</strong><ul>
+<li><code>if (NULL == $this-&gt;connection) return NULL;</code>：没连接就返回空。</li>
+<li><code>SELECT * FROM user WHERE username = :user</code>：按用户名查一行；<code>*</code> 表示所有列。</li>
+<li><code>bindParam(':user', $username)</code>：把用户名绑定到占位符，避免 SQL 注入。</li>
+<li><code>setFetchMode(\PDO::FETCH_CLASS, User::class)</code>：把查询结果直接转成 User 对象；<code>User::class</code> 得到完整类名字符串。</li>
+<li><code>$user = $stmt-&gt;fetch()</code>：取一行结果；没取到会是 <code>false</code>。</li>
+<li><code>if ($user == false) return NULL;</code>：查不到返回 NULL；否则 <code>return $user;</code> 返回对象。</li>
+<li><code>?User</code>：返回类型可以是 User 对象或 NULL。</li>
+</ul></div>
 
       <h3>Q20 UserController.php</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>$username = $data['username'] ?? '';
@@ -323,6 +467,16 @@ if ($username === 'admin' &amp;&amp; $user &amp;&amp; $user-&gt;verifyPassword($
     header('Location: /?action=books');
     exit;
 }</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q20 processLogin()）：</strong><ul>
+<li><code>$data['username'] ?? ''</code>：数组里没有 username 就用空串，避免报错。</li>
+<li><code>find($username)</code>：去数据库找这个用户。</li>
+<li><code>&amp;&amp;</code>：逻辑与，三个条件都要成立；<code>=== 'admin'</code> 严格等于字符串 admin。</li>
+<li><code>session_status() === PHP_SESSION_NONE</code>：判断会话还没启动；<code>PHP_SESSION_NONE</code> 是 PHP 常量。</li>
+<li><code>session_start()</code>：需要时启动会话。</li>
+<li><code>$_SESSION['username'] = $username</code>：把登录名写进会话，后面权限判断靠它。</li>
+<li><code>header('Location: /?action=books')</code> + <code>exit</code>：成功后跳到书单并停止。</li>
+<li>条件不成立时函数自然结束（相当于失败后直接 return）。</li>
+</ul></div>
       <div class="tip">三条件必须同时满足：用户名严格等于 <code>admin</code>、查到用户、密码 hash 验证通过。失败时直接 return，由 Application 显示首页。</div>
     </section>
 
@@ -339,6 +493,13 @@ public function __construct()
     $this-&gt;bookController = new BookController();
     $this-&gt;userController = new UserController();
 }</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q21 Application 属性与构造）：</strong><ul>
+<li><code>private UserController $userController;</code>：私有的、类型为 UserController 的属性。</li>
+<li><code>public function __construct()</code>：构造函数，执行 <code>new Application()</code> 时自动调用。</li>
+<li><code>new DefaultController()</code> 等：分别创建三个控制器对象。</li>
+<li><code>$this-&gt;defaultController = ...</code>：把新对象赋给当前 Application 的属性，后面方法里才能用。</li>
+<li><code>{ }</code>：类体或函数体；<code>;</code>：赋值语句结束。</li>
+</ul></div>
 
       <h3>Q22–Q23 取 action + 保护</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>$action = filter_input(INPUT_GET, 'action') ?? '';
@@ -350,6 +511,15 @@ if (in_array($action, $protectedActions, true) &amp;&amp; $username !== 'admin')
     header('Location: /');
     exit;
 }</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q22–Q23 取 action 与权限保护）：</strong><ul>
+<li><code>filter_input(INPUT_GET, 'action') ?? ''</code>：从 URL 的查询串读 <code>?action=xxx</code>；没有就空串。</li>
+<li><code>$_SERVER['REQUEST_METHOD'] === 'POST'</code>：<code>$_SERVER</code> 是服务器信息超全局数组；这里判断是不是 POST 提交。</li>
+<li><code>$protectedActions = ['books', 'create', ...]</code>：索引数组，列出必须登录才能访问的动作。</li>
+<li><code>in_array($action, $protectedActions, true)</code>：判断 action 是否在数组里；第三个 <code>true</code> 表示严格比较类型和值。</li>
+<li><code>$_SESSION['username'] ?? ''</code>：取登录名，没登录就是空串。</li>
+<li><code>&amp;&amp;</code>：两个条件同时成立；<code>!==</code>：严格不等于 admin。</li>
+<li><code>header('Location: /'); exit;</code>：未登录访问受保护动作就踢回首页并停止。</li>
+</ul></div>
 
       <h3>Q24 login / logout</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>case 'login':
@@ -370,6 +540,17 @@ case 'logout':
     session_destroy();
     header('Location: /');
     exit;</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q24 login / logout）：</strong><ul>
+<li><code>case 'login':</code>：switch 中匹配 action 等于 login 的分支。</li>
+<li><code>if ($isPostSubmission)</code>：只有 POST 才处理表单；GET 第一次进来显示空表单。</li>
+<li><code>$formData = ['username' =&gt; ..., 'password' =&gt; ...]</code>：关联数组，<code>=&gt;</code> 把键映射到值。</li>
+<li><code>processLogin($formData)</code>：把表单数据交给 UserController 验证。</li>
+<li><code>homepage('Wrong username or password')</code>：按题面把错误文字传给首页方法。</li>
+<li><code>else</code>：不是 POST 就调用 <code>homepage('')</code> 显示登录表单。</li>
+<li><code>break</code>：跳出 switch，防止继续执行下一个 case。</li>
+<li><code>unset($_SESSION['username'])</code>：删除会话里的用户名；<code>session_destroy()</code> 销毁整个会话。</li>
+<li><code>header('Location: /')</code> 回首页，<code>exit</code> 停止脚本。</li>
+</ul></div>
 
       <h3>Q25 edit / processEdit / delete</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>case 'edit':
@@ -393,6 +574,14 @@ case 'delete':
         $this-&gt;defaultController-&gt;error('Please provide the id');
     }
     break;</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q25 edit / processEdit / delete 路由）：</strong><ul>
+<li><code>(int) filter_input(...)</code>：<code>(int)</code> 强制转整数；<code>FILTER_SANITIZE_NUMBER_INT</code> 只保留数字和正负号。</li>
+<li><code>$id &gt; 0</code>：id 必须大于 0 才有效，否则调用 <code>error('Please provide the id')</code>。</li>
+<li><code>edit($id)</code>：进入编辑表单；<code>processEdit(...)</code>：处理提交的编辑表单。</li>
+<li><code>$this-&gt;getBookFormData()</code>：调用本类的私有方法，统一收集 id/isbn/title/price。</li>
+<li><code>$isPostSubmission &amp;&amp; $id &gt; 0</code>：删除必须同时满足“是 POST”且“id 合法”。</li>
+<li><code>delete($id)</code>：调用控制器删除；每个 <code>case</code> 都要 <code>break</code> 结束。</li>
+</ul></div>
       <div class="tip good">所有表单/GET 数据都走 <code>filter_input()</code>；题面明确禁止 <code>$_POST</code> 和 <code>$GLOBALS</code>。<code>$_SESSION</code> 是允许且必须用的。</div>
     </section>
 
@@ -414,6 +603,15 @@ case 'delete':
     &lt;a class="nav-link" href="/?action=logout"&gt;Logout ({{ session.username }})&lt;/a&gt;
 &lt;/li&gt;
 {% endif %}</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q26 base.html.twig 导航）：</strong><ul>
+<li><code>{% if ... %} ... {% endif %}</code>：Twig 条件标签，只有条件成立才输出中间内容。</li>
+<li><code>session.username is defined</code>：<code>is defined</code> 是 Twig 测试，判断会话里有没有 username。</li>
+<li><code>{% block bookLink %}{% endblock %}</code>：模板块，子模板可以覆写它来加 active 样式类。</li>
+<li><code>&lt;li&gt;</code> / <code>&lt;a&gt;</code>：HTML 列表项和超链接标签。</li>
+<li><code>href="/?action=books"</code>：<code>?</code> 开始查询串，<code>action=books</code> 是一个参数。</li>
+<li><code>{{ session.username }}</code>：<code>{{ }}</code> 是 Twig 输出语法，把登录名显示出来。</li>
+<li><code>class="nav-link"</code>：Bootstrap 样式类；<code>Logout (...)</code> 把用户名显示在链接文字里。</li>
+</ul></div>
 
       <h3>Q27 home.html.twig</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>{% if session.username is defined %}
@@ -432,6 +630,16 @@ case 'delete':
         &lt;button type="submit" class="btn btn-primary"&gt;Login&lt;/button&gt;
     &lt;/form&gt;
 {% endif %}</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q27 home.html.twig）：</strong><ul>
+<li><code>{% if %} ... {% else %} ... {% endif %}</code>：登录显示一页，未登录显示另一页。</li>
+<li><code>&lt;strong&gt;{{ session.username }}&lt;/strong&gt;</code>：<code>&lt;strong&gt;</code> 加粗，<code>{{ }}</code> 输出用户名。</li>
+<li><code>&lt;form method="POST" action="/?action=login"&gt;</code>：表单用 POST 提交到 login 动作；method 是提交方式，action 是提交地址。</li>
+<li><code>&lt;input type="text"&gt;</code>：普通文本框；<code>type="password"</code>：密码框（显示为圆点）。</li>
+<li><code>name="username"</code> / <code>name="password"</code>：字段名，PHP 用 <code>filter_input(INPUT_POST, ...)</code> 按这个名字读值。</li>
+<li><code>id="username"</code>：给 label 的 <code>for</code> 用，点击文字会聚焦输入框。</li>
+<li><code>class="form-control"</code>：Bootstrap 样式；<code>required</code>：HTML5 必填校验。</li>
+<li><code>&lt;button type="submit"&gt;</code>：提交按钮；<code>&lt;p class="alert alert-success"&gt;</code>：绿色提示框。</li>
+</ul></div>
 
       <h3>Q28 list.html.twig 的 Edit / Delete 单元格</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>&lt;td&gt;&lt;a href="/?action=edit&amp;id={{ book.id }}" class="btn btn-warning btn-sm"&gt;Edit&lt;/a&gt;&lt;/td&gt;
@@ -442,6 +650,14 @@ case 'delete':
         &lt;button type="submit" class="btn btn-danger btn-sm"&gt;Delete&lt;/button&gt;
     &lt;/form&gt;
 &lt;/td&gt;</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q28 list.html.twig 的 Edit / Delete）：</strong><ul>
+<li><code>href="/?action=edit&amp;id={{ book.id }}"</code>：查询串有两个参数，<code>&amp;</code> 分隔；<code>{{ book.id }}</code> 输出当前书的 id。</li>
+<li><code>class="btn btn-warning btn-sm"</code>：Bootstrap 小号黄色按钮样式。</li>
+<li><code>&lt;form method="POST" action="/?action=delete"&gt;</code>：删除用 POST，避免点链接或爬虫误触发。</li>
+<li><code>onsubmit="return confirm('Delete this book?');"</code>：提交前弹确认框；返回 false 就取消提交。</li>
+<li><code>&lt;input type="hidden" name="id" value="{{ book.id }}"&gt;</code>：隐藏字段，用户看不见但会随表单提交要删除的 id。</li>
+<li><code>&lt;button type="submit"&gt;</code>：提交按钮；<code>&lt;td&gt;</code>：表格单元格。</li>
+</ul></div>
 
       <h3>Q29 create.html.twig 错误块</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>{% if errors is not empty %}
@@ -449,6 +665,13 @@ case 'delete':
         {% for error in errors %}&lt;li&gt;{{ error }}&lt;/li&gt;{% endfor %}
     &lt;/ul&gt;&lt;/div&gt;
 {% endif %}</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q29 create.html.twig 错误块）：</strong><ul>
+<li><code>{% if errors is not empty %}</code>：只有当 errors 数组非空才显示；<code>is not empty</code> 是 Twig 测试。</li>
+<li><code>&lt;div class="alert alert-danger"&gt;</code>：Bootstrap 红色警告框。</li>
+<li><code>&lt;ul&gt;</code> / <code>&lt;li&gt;</code>：无序列表和列表项，每条错误占一行。</li>
+<li><code>{% for error in errors %} ... {% endfor %}</code>：遍历数组，每次把当前元素命名为 error。</li>
+<li><code>{{ error }}</code>：输出当前这条错误文字；<code>{% endif %}</code> 结束条件。</li>
+</ul></div>
 
       <h3>Q30 edit.html.twig 表单</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>&lt;input type="hidden" name="id" value="{{ data.id|default('') }}"&gt;
@@ -469,6 +692,15 @@ case 'delete':
 &lt;/div&gt;
 &lt;button type="submit" class="btn btn-success"&gt;Update book&lt;/button&gt;
 &lt;a href="/?action=books" class="btn btn-secondary"&gt;Cancel&lt;/a&gt;</code></pre></div>
+      <div class="explain"><strong>逐词解释（Q30 edit.html.twig 表单）：</strong><ul>
+<li><code>&lt;input type="hidden" name="id" value="{{ data.id|default('') }}"&gt;</code>：隐藏 id 必须提交；<code>|default('')</code> 是 Twig 过滤器，变量不存在时用空串。</li>
+<li><code>name="isbn"</code> / <code>name="title"</code> / <code>name="price"</code>：字段名，对应 PHP 里 <code>getBookFormData()</code> 读取的名字。</li>
+<li><code>value="{{ data.xxx|default('') }}"</code>：把原来的值预填进输入框，方便修改。</li>
+<li><code>placeholder="..."</code>：灰色提示文字，不会被提交。</li>
+<li><code>&lt;label for="isbn"&gt;</code>：和 input 的 <code>id="isbn"</code> 对应，点标签会聚焦输入框。</li>
+<li><code>&lt;div class="mb-3"&gt;</code>：Bootstrap 底边距样式；<code>class="form-control"</code>：表单控件样式。</li>
+<li><code>&lt;button type="submit"&gt;Update book&lt;/button&gt;</code>：提交按钮；<code>&lt;a href="/?action=books"&gt;Cancel&lt;/a&gt;</code>：取消返回书单。</li>
+</ul></div>
       <div class="tip">隐藏字段 <code>name="id"</code> 不能漏，否则 <code>processEdit()</code> 拿不到要更新的行。</div>
     </section>
 
