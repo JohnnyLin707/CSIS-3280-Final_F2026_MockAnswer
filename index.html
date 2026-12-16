@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final F2026 答案教程 · CSIS3280Final</title>
+<style>
+  :root{--bg:#f4f6fb;--card:#fff;--ink:#1f2937;--muted:#64748b;--line:#e2e8f0;
+        --blue:#2563eb;--green:#059669;--amber:#d97706;--code:#0f172a}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+       line-height:1.75;font-size:15px}
+  .hero{background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#3b82f6);color:#fff;padding:42px 24px 36px}
+  .hero-inner{max-width:1120px;margin:auto}
+  .badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+         padding:4px 12px;border-radius:99px;font-size:12px;letter-spacing:.5px}
+  h1{margin:14px 0 8px;font-size:32px}
+  .hero p{margin:0 0 14px;max-width:780px;color:#e0e7ff}
+  .meta{font-size:13px;color:#dbeafe}
+  .progress-box{margin-top:20px;max-width:420px}
+  .progress-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+  .bar-bg{height:9px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+  #bar{height:100%;width:0;background:#34d399;transition:width .3s}
+  .layout{max-width:1120px;margin:28px auto;padding:0 24px;display:grid;
+          grid-template-columns:230px 1fr;gap:28px;align-items:start}
+  .sidebar{position:sticky;top:20px;background:var(--card);border:1px solid var(--line);
+           border-radius:14px;padding:16px}
+  .sidebar h3{margin:0 0 10px;font-size:14px;color:var(--muted)}
+  .sidebar a{display:block;padding:8px 10px;border-radius:8px;color:var(--ink);
+             text-decoration:none;font-size:14px}
+  .sidebar a:hover{background:#eff6ff;color:var(--blue)}
+  .side-note{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .side-note button{border:0;background:none;color:var(--blue);cursor:pointer;padding:0;font-size:12px}
+  main{min-width:0}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;
+        padding:24px 26px;margin-bottom:18px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+  .step-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .num{flex:none;width:34px;height:34px;border-radius:10px;background:var(--blue);color:#fff;
+       display:flex;align-items:center;justify-content:center;font-weight:700}
+  .step h2{font-size:21px;margin:0}
+  .lead{color:var(--muted);margin:4px 0 16px}
+  h3{font-size:16px;margin:20px 0 8px}
+  code{font-family:Consolas,"Cascadia Mono",Monaco,monospace}
+  p code,li code,td code{background:#eef2ff;color:#3730a3;padding:2px 6px;border-radius:5px;font-size:.92em}
+  .cmd{position:relative;margin:12px 0;background:var(--code);border-radius:10px;overflow:hidden}
+  .cmd .copy{position:absolute;right:10px;top:9px;z-index:1;border:1px solid #475569;background:#1e293b;
+             color:#e2e8f0;border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer}
+  .cmd .copy:hover{background:#334155}
+  pre{margin:0;padding:16px;overflow-x:auto;color:#e2e8f0;font-size:13px;line-height:1.6}
+  pre code{white-space:pre}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f8fafc}
+  .ok{color:var(--green);font-weight:600}
+  .warn{color:var(--amber);font-weight:600}
+  .tip{background:#fffbeb;border-left:4px solid var(--amber);padding:10px 14px;
+       border-radius:0 8px 8px 0;margin:14px 0;font-size:14px}
+  .tip.good{background:#ecfdf5;border-color:var(--green)}
+  .check{display:flex;align-items:center;gap:9px;margin-top:8px;font-size:14px;cursor:pointer;color:var(--muted)}
+  .check input{width:17px;height:17px;accent-color:var(--green);cursor:pointer}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 20px 40px}
+  @media(max-width:820px){.layout{grid-template-columns:1fr}.sidebar{position:static}h1{font-size:26px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="badge">CSIS 3280 · FINAL F2026 · 答案教程</span>
+    <h1>Final_F2026_Answer 使用与答案对照手册</h1>
+    <p>本页对应 <code>Final_F2026_Answer</code> 文件夹：先按第 1 步跑起来，再按 Q1–Q30 对照每一处填空。代码采用新手写法的“最短可用版本”，全部已在 PHP 8.3 下通过语法检查。</p>
+    <div class="meta">环境：Windows PowerShell · PHP 8.3.37 · Twig ^3.31 · MySQL/XAMPP · 命名空间 <code>CSIS3280Final</code></div>
+    <div class="progress-box">
+      <div class="progress-top"><span>自测进度</span><span id="progressText">0/9 步已完成</span></div>
+      <div class="bar-bg"><div id="bar"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h3>目录</h3>
+    <a href="#step1">1 · 运行答案</a>
+    <a href="#step2">2 · Q1–Q30 总表</a>
+    <a href="#step3">3 · 配置与数据库 Q1–Q9</a>
+    <a href="#step4">4 · Book 实体 Q10–Q12</a>
+    <a href="#step5">5 · 仓储与控制器 Q13–Q17</a>
+    <a href="#step6">6 · 登录认证 Q18–Q20</a>
+    <a href="#step7">7 · 路由与保护 Q21–Q25</a>
+    <a href="#step8">8 · Twig 模板 Q26–Q30</a>
+    <a href="#step9">9 · 自测与扣分点</a>
+    <div class="side-note"><button id="reset">重置进度</button> · 进度保存在本机浏览器</div>
+  </aside>
+
+  <main>
+
+    <section class="step" id="step1">
+      <div class="step-head"><span class="num">1</span><h2>先把答案跑起来</h2></div>
+      <p class="lead">在 <code>Final_F2026_Answer</code> 目录里依次执行。数据库名已经统一写死为 <code>final_f2026_answer</code>，建库脚本和 <code>Database.php</code> 两处一致。</p>
+      <div class="cmd"><button class="copy">复制</button><pre><code>cd "C:\Users\Johnny's Desktop\OneDrive\3280-Backend Web Development\Final_F2026_Answer"
+composer install
+composer dump-autoload
+php db/create_database.php
+php -S localhost:8000 -t public</code></pre></div>
+      <table>
+        <thead><tr><th>项目</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>访问地址</td><td><code>http://localhost:8000</code></td></tr>
+          <tr><td>管理员账号</td><td><code>admin</code></td></tr>
+          <tr><td>管理员密码</td><td><code>Admin$123</code></td></tr>
+          <tr><td>数据库名</td><td><code>final_f2026_answer</code></td></tr>
+          <tr><td>命名空间</td><td><code>CSIS3280Final</code></td></tr>
+        </tbody>
+      </table>
+      <div class="tip good">想换数据库名？只需同时改 <code>db/create_database.php</code> 的 <code>DB_NAME</code> 和 <code>src/Database.php</code> 的 <code>MYSQL_DATABASE</code>，然后重跑建库脚本。</div>
+    </section>
+
+    <section class="step" id="step2">
+      <div class="step-head"><span class="num">2</span><h2>Q1–Q30 答案总表</h2></div>
+      <p class="lead">全部填空都在答案文件夹里完成了，没有遗留 TODO 占位。下表按文件定位每一题。</p>
+      <table>
+        <thead><tr><th>题号</th><th>文件</th><th>考点</th></tr></thead>
+        <tbody>
+          <tr><td>Q1</td><td><code>composer.json</code></td><td>PSR-4 前缀 + Twig 依赖</td></tr>
+          <tr><td>Q2</td><td><code>public/index.php</code></td><td><code>session_start()</code></td></tr>
+          <tr><td>Q3–Q4</td><td><code>db/create_database.php</code></td><td>数据库名、user 表、admin 记录</td></tr>
+          <tr><td>Q5–Q8</td><td><code>src/Database.php</code></td><td>库名常量 + PDO 三个参数</td></tr>
+          <tr><td>Q9</td><td><code>src/Controller.php</code></td><td>Twig 全局 <code>session</code></td></tr>
+          <tr><td>Q10–Q12</td><td><code>src/Book.php</code></td><td>私有类型属性、getter/setter、表单校验</td></tr>
+          <tr><td>Q13–Q14</td><td><code>src/BookRepository.php</code></td><td>PDO update / delete</td></tr>
+          <tr><td>Q15–Q17</td><td><code>src/BookController.php</code></td><td>编辑、处理编辑、删除</td></tr>
+          <tr><td>Q18</td><td><code>src/User.php</code></td><td><code>password_verify()</code></td></tr>
+          <tr><td>Q19</td><td><code>src/UserRepository.php</code></td><td>按用户名查询</td></tr>
+          <tr><td>Q20</td><td><code>src/UserController.php</code></td><td>登录校验与跳转</td></tr>
+          <tr><td>Q21–Q25</td><td><code>src/Application.php</code></td><td>属性、action、权限保护、登录/登出、CRUD 路由</td></tr>
+          <tr><td>Q26</td><td><code>templates/base.html.twig</code></td><td>导航条权限 + 用户名 + Logout</td></tr>
+          <tr><td>Q27</td><td><code>templates/home.html.twig</code></td><td>登录状态/登录表单</td></tr>
+          <tr><td>Q28</td><td><code>templates/book/list.html.twig</code></td><td>Edit 链接 + Delete 表单</td></tr>
+          <tr><td>Q29</td><td><code>templates/book/create.html.twig</code></td><td>错误列表</td></tr>
+          <tr><td>Q30</td><td><code>templates/book/edit.html.twig</code></td><td>编辑表单 + 隐藏 id</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="step" id="step3">
+      <div class="step-head"><span class="num">3</span><h2>配置与数据库：Q1–Q9</h2></div>
+      <p class="lead">先让自动加载、session 和数据库连上，后面所有类才不会报错。</p>
+
+      <h3>Q1 composer.json</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>{
+    "autoload": {
+        "psr-4": {
+            "CSIS3280Final\\": "src"
+        }
+    },
+    "require": {
+        "twig/twig": "^3.31"
+    }
+}</code></pre></div>
+
+      <h3>Q2 public/index.php</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>use CSIS3280Final\Application;
+session_start();
+$app = new Application();
+$app-&gt;run();</code></pre></div>
+
+      <h3>Q3–Q4 建库脚本</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>define('DB_NAME', 'final_f2026_answer');
+
+$sql = 'CREATE TABLE IF NOT EXISTS user ('
+    . 'id integer PRIMARY KEY AUTO_INCREMENT,'
+    . 'username text,' . 'password text'
+    . ')';
+$stmt4 = $connection-&gt;prepare($sql);
+$stmt4-&gt;execute();
+
+$sql = "INSERT INTO user (username, password) VALUES ('admin', '\$2y\$10\$3Jhs/1.M49BgQhVreSDBeu8z0mFsDuT2.ewqDgyMt1pU4rfMFK13i')";
+$stmt4 = $connection-&gt;prepare($sql);
+$stmt4-&gt;execute();</code></pre></div>
+      <div class="tip">双引号字符串里 <code>$</code> 要写成 <code>\$</code>，否则 bcrypt hash 会被 PHP 当变量处理。<code>password_verify('Admin$123', $hash)</code> 已实测返回 true。</div>
+
+      <h3>Q5–Q8 Database.php</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>const MYSQL_DATABASE = 'final_f2026_answer';
+
+$connection = new \PDO(
+    self::DATA_SOURCE_NAME,
+    self::MYSQL_USER,
+    self::MYSQL_PASSWORD
+);</code></pre></div>
+
+      <h3>Q9 Controller.php</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>$this-&gt;twig-&gt;addGlobal('session', $_SESSION);</code></pre></div>
+    </section>
+
+    <section class="step" id="step4">
+      <div class="step-head"><span class="num">4</span><h2>Book 实体与校验：Q10–Q12</h2></div>
+      <p class="lead">四个私有类型属性 + 八个 getter/setter；校验只读 <code>INPUT_POST</code>，不碰 <code>$_POST</code>。</p>
+
+      <h3>Q10–Q11 属性与方法</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>private int $id;
+private string $isbn;
+private string $title;
+private float $price;
+
+public function getId(): int { return $this-&gt;id; }
+public function setId(int $id): void { $this-&gt;id = $id; }
+public function getIsbn(): string { return $this-&gt;isbn; }
+public function setIsbn(string $isbn): void { $this-&gt;isbn = $isbn; }
+public function getTitle(): string { return $this-&gt;title; }
+public function setTitle(string $title): void { $this-&gt;title = $title; }
+public function getPrice(): float { return $this-&gt;price; }
+public function setPrice(float $price): void { $this-&gt;price = $price; }</code></pre></div>
+
+      <h3>Q12 validate()</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>$errors = [];
+$isbn = filter_input(INPUT_POST, 'isbn') ?? '';
+$title = filter_input(INPUT_POST, 'title') ?? '';
+$price = filter_input(INPUT_POST, 'price') ?? '';
+
+if (!preg_match('/^\d{3}-\d-\d{2}-\d{6}-\d$/', $isbn)) {
+    $errors[] = 'Invalid ISBN';
+}
+if (empty($title)) {
+    $errors[] = 'Title is required';
+}
+if (!is_numeric($price) || $price &lt;= 0) {
+    $errors[] = 'Price must be a positive number';
+}
+if (count($errors) &gt; 0) return $errors;
+
+return [];</code></pre></div>
+      <div class="tip good">ISBN 正则必须写成 <code>/^\d{3}-\d-\d{2}-\d{6}-\d$/</code>，示例值 <code>978-0-12-345678-9</code>。price 为 <code>0</code> 或负数都要报错。</div>
+    </section>
+
+    <section class="step" id="step5">
+      <div class="step-head"><span class="num">5</span><h2>仓储与控制器：Q13–Q17</h2></div>
+      <p class="lead">Repository 负责 SQL，Controller 负责校验、session 高亮 id 和跳转。</p>
+
+      <h3>Q13 update()</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>if (NULL == $this-&gt;connection) return false;
+$sql = 'UPDATE book SET title = :title, isbn = :isbn, price = :price WHERE id = :id';
+$stmt = $this-&gt;connection-&gt;prepare($sql);
+$stmt-&gt;bindParam(':id', $data['id'], \PDO::PARAM_INT);
+$stmt-&gt;bindParam(':title', $data['title']);
+$stmt-&gt;bindParam(':isbn', $data['isbn']);
+$stmt-&gt;bindParam(':price', $data['price']);
+try {
+    return $stmt-&gt;execute();
+} catch (\PDOException $e) {
+    return false;
+}</code></pre></div>
+
+      <h3>Q14 delete()</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>if (NULL == $this-&gt;connection) return false;
+$sql = 'DELETE FROM book WHERE id = :id';
+$stmt = $this-&gt;connection-&gt;prepare($sql);
+$stmt-&gt;bindParam(':id', $id, \PDO::PARAM_INT);
+return $stmt-&gt;execute();</code></pre></div>
+      <div class="tip"><span class="warn">致命扣分点：</span>DELETE 永远不能漏 <code>WHERE id = :id</code>，否则整张表被清空。</div>
+
+      <h3>Q15 edit()</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>$book = $this-&gt;bookRepository-&gt;find($id);
+if (empty($book)) {
+    print $this-&gt;twig-&gt;render('error.html.twig',
+        ['message' =&gt; 'error - No book found with ID = ' . $id]);
+    return;
+}
+$data = [
+    'id' =&gt; $book-&gt;getId(), 'isbn' =&gt; $book-&gt;getIsbn(),
+    'title' =&gt; $book-&gt;getTitle(), 'price' =&gt; $book-&gt;getPrice(),
+];
+print $this-&gt;twig-&gt;render('book/edit.html.twig', ['errors' =&gt; [], 'data' =&gt; $data]);</code></pre></div>
+
+      <h3>Q16 processEdit()</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>$errors = Book::validate();
+if (count($errors) === 0) {
+    if ($this-&gt;bookRepository-&gt;update($data)) {
+        $_SESSION['id'] = (int) $data['id'];
+        header('Location: /?action=books');
+        exit;
+    }
+    $errors[] = 'Unable to update the book - ISBN may already exist';
+}
+print $this-&gt;twig-&gt;render('book/edit.html.twig',
+    ['errors' =&gt; $errors, 'data' =&gt; $data]);</code></pre></div>
+
+      <h3>Q17 delete()</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>$this-&gt;bookRepository-&gt;delete($id);
+header('Location: /?action=books');
+exit;</code></pre></div>
+    </section>
+
+    <section class="step" id="step6">
+      <div class="step-head"><span class="num">6</span><h2>登录认证：Q18–Q20</h2></div>
+      <p class="lead">认证三步：User 验 hash → UserRepository 查库 → UserController 写 session 并跳转。</p>
+
+      <h3>Q18 User.php</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>return password_verify($passwordToVerify, $this-&gt;password);</code></pre></div>
+
+      <h3>Q19 UserRepository.php</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>if (NULL == $this-&gt;connection) return NULL;
+$sql = 'SELECT * FROM user WHERE username = :user';
+$stmt = $this-&gt;connection-&gt;prepare($sql);
+$stmt-&gt;bindParam(':user', $username);
+$stmt-&gt;execute();
+$stmt-&gt;setFetchMode(\PDO::FETCH_CLASS, User::class);
+$user = $stmt-&gt;fetch();
+if ($user == false) return NULL;
+return $user;</code></pre></div>
+
+      <h3>Q20 UserController.php</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>$username = $data['username'] ?? '';
+$password = $data['password'] ?? '';
+$user = $this-&gt;userRepository-&gt;find($username);
+
+if ($username === 'admin' &amp;&amp; $user &amp;&amp; $user-&gt;verifyPassword($password)) {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    $_SESSION['username'] = $username;
+    header('Location: /?action=books');
+    exit;
+}</code></pre></div>
+      <div class="tip">三条件必须同时满足：用户名严格等于 <code>admin</code>、查到用户、密码 hash 验证通过。失败时直接 return，由 Application 显示首页。</div>
+    </section>
+
+    <section class="step" id="step7">
+      <div class="step-head"><span class="num">7</span><h2>路由与权限：Q21–Q25</h2></div>
+      <p class="lead">Application 是入口大脑：先补 UserController 属性，再取 action、拦未登录请求，最后补 login/logout 与 CRUD 分支。</p>
+
+      <h3>Q21 属性与构造</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>private UserController $userController;
+
+public function __construct()
+{
+    $this-&gt;defaultController = new DefaultController();
+    $this-&gt;bookController = new BookController();
+    $this-&gt;userController = new UserController();
+}</code></pre></div>
+
+      <h3>Q22–Q23 取 action + 保护</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>$action = filter_input(INPUT_GET, 'action') ?? '';
+$isPostSubmission = ($_SERVER['REQUEST_METHOD'] === 'POST');
+
+$protectedActions = ['books', 'create', 'processCreate', 'show', 'edit', 'processEdit', 'delete'];
+$username = $_SESSION['username'] ?? '';
+if (in_array($action, $protectedActions, true) &amp;&amp; $username !== 'admin') {
+    header('Location: /');
+    exit;
+}</code></pre></div>
+
+      <h3>Q24 login / logout</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>case 'login':
+    if ($isPostSubmission) {
+        $formData = [
+            'username' =&gt; filter_input(INPUT_POST, 'username') ?? '',
+            'password' =&gt; filter_input(INPUT_POST, 'password') ?? '',
+        ];
+        $this-&gt;userController-&gt;processLogin($formData);
+        $this-&gt;defaultController-&gt;homepage('Wrong username or password');
+    } else {
+        $this-&gt;defaultController-&gt;homepage('');
+    }
+    break;
+
+case 'logout':
+    unset($_SESSION['username']);
+    session_destroy();
+    header('Location: /');
+    exit;</code></pre></div>
+
+      <h3>Q25 edit / processEdit / delete</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>case 'edit':
+    $id = (int) filter_input(INPUT_GET, 'id', FILTER_SANITIZE_NUMBER_INT);
+    if ($id &gt; 0) {
+        $this-&gt;bookController-&gt;edit($id);
+    } else {
+        $this-&gt;defaultController-&gt;error('Please provide the id');
+    }
+    break;
+
+case 'processEdit':
+    $this-&gt;bookController-&gt;processEdit($this-&gt;getBookFormData());
+    break;
+
+case 'delete':
+    $id = (int) filter_input(INPUT_POST, 'id', FILTER_SANITIZE_NUMBER_INT);
+    if ($isPostSubmission &amp;&amp; $id &gt; 0) {
+        $this-&gt;bookController-&gt;delete($id);
+    } else {
+        $this-&gt;defaultController-&gt;error('Please provide the id');
+    }
+    break;</code></pre></div>
+      <div class="tip good">所有表单/GET 数据都走 <code>filter_input()</code>；题面明确禁止 <code>$_POST</code> 和 <code>$GLOBALS</code>。<code>$_SESSION</code> 是允许且必须用的。</div>
+    </section>
+
+    <section class="step" id="step8">
+      <div class="step-head"><span class="num">8</span><h2>Twig 模板：Q26–Q30</h2></div>
+      <p class="lead">模板只负责显示。靠第 Q9 步注册的全局 <code>session</code> 判断登录状态。</p>
+
+      <h3>Q26 base.html.twig 导航</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>{% if session.username is defined %}
+&lt;li class="nav-item"&gt;
+    &lt;a class="nav-link {% block bookLink %}{% endblock %}"
+       href="/?action=books"&gt;Book List page&lt;/a&gt;
+&lt;/li&gt;
+&lt;li class="nav-item"&gt;
+    &lt;a class="nav-link {% block addBookLink %}{% endblock %}"
+       href="/?action=create"&gt;Add New Book&lt;/a&gt;
+&lt;/li&gt;
+&lt;li class="nav-item"&gt;
+    &lt;a class="nav-link" href="/?action=logout"&gt;Logout ({{ session.username }})&lt;/a&gt;
+&lt;/li&gt;
+{% endif %}</code></pre></div>
+
+      <h3>Q27 home.html.twig</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>{% if session.username is defined %}
+    &lt;p class="alert alert-success"&gt;Logged in as &lt;strong&gt;{{ session.username }}&lt;/strong&gt;&lt;/p&gt;
+    &lt;a href="/?action=books" class="btn btn-primary"&gt;Go to Book List page&lt;/a&gt;
+{% else %}
+    &lt;form method="POST" action="/?action=login"&gt;
+        &lt;div class="mb-3"&gt;
+            &lt;label for="username"&gt;Username&lt;/label&gt;
+            &lt;input type="text" id="username" name="username" class="form-control" required&gt;
+        &lt;/div&gt;
+        &lt;div class="mb-3"&gt;
+            &lt;label for="password"&gt;Password&lt;/label&gt;
+            &lt;input type="password" id="password" name="password" class="form-control" required&gt;
+        &lt;/div&gt;
+        &lt;button type="submit" class="btn btn-primary"&gt;Login&lt;/button&gt;
+    &lt;/form&gt;
+{% endif %}</code></pre></div>
+
+      <h3>Q28 list.html.twig 的 Edit / Delete 单元格</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>&lt;td&gt;&lt;a href="/?action=edit&amp;id={{ book.id }}" class="btn btn-warning btn-sm"&gt;Edit&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;
+    &lt;form method="POST" action="/?action=delete"
+          onsubmit="return confirm('Delete this book?');"&gt;
+        &lt;input type="hidden" name="id" value="{{ book.id }}"&gt;
+        &lt;button type="submit" class="btn btn-danger btn-sm"&gt;Delete&lt;/button&gt;
+    &lt;/form&gt;
+&lt;/td&gt;</code></pre></div>
+
+      <h3>Q29 create.html.twig 错误块</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>{% if errors is not empty %}
+    &lt;div class="alert alert-danger"&gt;&lt;ul&gt;
+        {% for error in errors %}&lt;li&gt;{{ error }}&lt;/li&gt;{% endfor %}
+    &lt;/ul&gt;&lt;/div&gt;
+{% endif %}</code></pre></div>
+
+      <h3>Q30 edit.html.twig 表单</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>&lt;input type="hidden" name="id" value="{{ data.id|default('') }}"&gt;
+&lt;div class="mb-3"&gt;
+    &lt;label for="isbn"&gt;ISBN&lt;/label&gt;
+    &lt;input name="isbn" id="isbn" class="form-control"
+           value="{{ data.isbn|default('') }}" placeholder="978-0-12-345678-9"&gt;
+&lt;/div&gt;
+&lt;div class="mb-3"&gt;
+    &lt;label for="title"&gt;Title&lt;/label&gt;
+    &lt;input name="title" id="title" class="form-control"
+           value="{{ data.title|default('') }}" placeholder="I dream of PHP"&gt;
+&lt;/div&gt;
+&lt;div class="mb-3"&gt;
+    &lt;label for="price"&gt;Price&lt;/label&gt;
+    &lt;input name="price" id="price" class="form-control"
+           value="{{ data.price|default('') }}" placeholder="99.99"&gt;
+&lt;/div&gt;
+&lt;button type="submit" class="btn btn-success"&gt;Update book&lt;/button&gt;
+&lt;a href="/?action=books" class="btn btn-secondary"&gt;Cancel&lt;/a&gt;</code></pre></div>
+      <div class="tip">隐藏字段 <code>name="id"</code> 不能漏，否则 <code>processEdit()</code> 拿不到要更新的行。</div>
+    </section>
+
+    <section class="step" id="step9">
+      <div class="step-head"><span class="num">9</span><h2>自测清单与常见扣分点</h2></div>
+      <p class="lead">勾选会保存在本机浏览器，方便你一项项过。</p>
+      <label class="check"><input type="checkbox"> 未登录访问 <code>/?action=books</code> 会跳回首页</label>
+      <label class="check"><input type="checkbox"> 导航条访客看不到 Book List / Add New Book / Logout</label>
+      <label class="check"><input type="checkbox"> 用 <code>admin</code> / <code>Admin$123</code> 能登录并跳到书单</label>
+      <label class="check"><input type="checkbox"> 登录后首页显示 “Logged in as admin”</label>
+      <label class="check"><input type="checkbox"> 新增/编辑时非法 ISBN、空标题、非正数价格都会报错</label>
+      <label class="check"><input type="checkbox"> Edit 后列表行变粉红（<code>$_SESSION['id']</code> 生效）</label>
+      <label class="check"><input type="checkbox"> Delete 有 confirm 弹窗，且只删一行</label>
+      <label class="check"><input type="checkbox"> Logout 后回到首页，再访问书单被拦</label>
+      <label class="check"><input type="checkbox"> 全项目 <code>php -l</code> 无语法错误</label>
+
+      <h3>最容易丢分的地方</h3>
+      <ul>
+        <li><span class="warn">DB 名不一致：</span><code>DB_NAME</code> 和 <code>MYSQL_DATABASE</code> 必须完全一样。</li>
+        <li><span class="warn">session 太晚：</span><code>session_start()</code> 必须在 <code>new Application()</code> 之前，否则 Twig 拿不到 <code>session</code>。</li>
+        <li><span class="warn">用了 $_POST：</span>题目明令禁止，所有表单数据用 <code>filter_input(INPUT_POST, ...)</code>。</li>
+        <li><span class="warn">hash 被吃掉：</span>INSERT 里的 <code>$2y$10$...</code> 必须转义 <code>\$</code>。</li>
+        <li><span class="warn">漏 WHERE：</span>DELETE / UPDATE 都必须带 <code>WHERE id = :id</code>。</li>
+        <li><span class="warn">漏 hidden id：</span>编辑表单没有 <code>name="id"</code>，更新永远是 id=0。</li>
+        <li><span class="warn">保护清单不全：</span><code>processCreate</code> 和 <code>processEdit</code> 也在受保护列表里。</li>
+      </ul>
+      <div class="tip good">本答案的 <code>DefaultController.php</code> 保持题面原样（文件注明 “Nothing to be done”）。Q24 按要求调用 <code>homepage('Wrong username or password')</code>；Q27 只要求显示登录表单，未要求额外展示该文字。</div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  CSIS 3280 · Final F2026 答案教程 · 对应文件夹 <code>Final_F2026_Answer</code>
+</footer>
+
+<script>
+(function(){
+  var key='final_f2026_progress';
+  var boxes=Array.prototype.slice.call(document.querySelectorAll('.check input'));
+  var bar=document.getElementById('bar');
+  var txt=document.getElementById('progressText');
+
+  function render(){
+    var n=boxes.filter(function(b){return b.checked;}).length;
+    bar.style.width=(boxes.length?n/boxes.length*100:0)+'%';
+    txt.textContent=n+'/'+boxes.length+' 步已完成';
+  }
+  function save(){
+    localStorage.setItem(key,JSON.stringify(boxes.map(function(b){return b.checked;})));
+  }
+  var saved=[];
+  try{saved=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){saved=[];}
+  boxes.forEach(function(b,i){b.checked=!!saved[i];b.addEventListener('change',function(){save();render();});});
+  render();
+
+  document.getElementById('reset').onclick=function(){
+    boxes.forEach(function(b){b.checked=false;});save();render();
+  };
+
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.onclick=function(){
+      var code=btn.parentElement.querySelector('code');
+      navigator.clipboard.writeText(code.innerText).then(function(){
+        btn.textContent='已复制';
+        setTimeout(function(){btn.textContent='复制';},1200);
+      });
+    };
+  });
+})();
+</script>
+</body>
+</html>
