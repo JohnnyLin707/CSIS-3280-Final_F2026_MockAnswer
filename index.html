@@ -139,10 +139,10 @@ Get-ChildItem vendor</code></pre></div>
 
       <h3>0.3 建库、验库、启动服务</h3>
       <div class="cmd"><button class="copy">复制</button><pre><code>php db/create_database.php
-php -r '$pdo=new PDO("mysql:host=localhost;dbname=final_f2026_answer","root",""); print_r($pdo-&gt;query("SELECT id,username FROM user")-&gt;fetchAll(PDO::FETCH_ASSOC));'
+php -r '$pdo=new PDO("mysql:host=localhost;dbname=final_JLi016","root",""); print_r($pdo-&gt;query("SELECT id,username FROM user")-&gt;fetchAll(PDO::FETCH_ASSOC));'
 php -S localhost:8000 -t public</code></pre></div>
       <div class="explain"><strong>逐词解释：</strong><ul>
-<li><code>php db/create_database.php</code>：运行原题里的建库脚本，创建 <code>final_f2026_answer</code>、<code>book</code> 表和 <code>user</code> 表。</li>
+<li><code>php db/create_database.php</code>：运行原题里的建库脚本，创建 <code>final_JLi016</code>、<code>book</code> 表和 <code>user</code> 表。</li>
 <li><code>php -r '...'</code>：直接在终端跑一小段 PHP；外层用 PowerShell 单引号包住，里面用双引号写 PHP 字符串。</li>
 <li><code>new PDO(...)</code>：连接 MySQL；<code>SELECT id,username FROM user</code> 查管理员行；<code>fetchAll(PDO::FETCH_ASSOC)</code> 把结果转成关联数组打印。</li>
 <li><code>php -S localhost:8000 -t public</code>：启动内置服务器；<code>-t public</code> 表示网站根目录是 public，所以浏览器地址不用写 <code>/public</code>。</li>
@@ -170,7 +170,7 @@ php -S localhost:8000 -t public</code></pre></div>
 
     <section class="step" id="step1">
       <div class="step-head"><span class="num">1</span><h2>先把答案跑起来</h2></div>
-      <p class="lead">在 <code>Final_F2026_Answer</code> 目录里依次执行。数据库名已经统一写死为 <code>final_f2026_answer</code>，建库脚本和 <code>Database.php</code> 两处一致。</p>
+      <p class="lead">在 <code>Final_F2026_Answer</code> 目录里依次执行。数据库名已经统一写死为 <code>final_JLi016</code>，建库脚本和 <code>Database.php</code> 两处一致。</p>
       <div class="cmd"><button class="copy">复制</button><pre><code>cd "C:\Users\Johnny's Desktop\OneDrive\3280-Backend Web Development\Final_F2026_Answer"
 composer install
 composer dump-autoload
@@ -190,7 +190,7 @@ php -S localhost:8000 -t public</code></pre></div>
           <tr><td>访问地址</td><td><code>http://localhost:8000</code></td></tr>
           <tr><td>管理员账号</td><td><code>admin</code></td></tr>
           <tr><td>管理员密码</td><td><code>Admin$123</code></td></tr>
-          <tr><td>数据库名</td><td><code>final_f2026_answer</code></td></tr>
+          <tr><td>数据库名</td><td><code>final_JLi016</code></td></tr>
           <tr><td>命名空间</td><td><code>CSIS3280Final</code></td></tr>
         </tbody>
       </table>
@@ -295,7 +295,7 @@ define('DB_NAME', 'final_abcXXX');
  *       php -r "echo password_hash('Admin$123', PASSWORD_DEFAULT);"
  *   - Write your CREATE TABLE and INSERT statements below (prepare + execute).
  */
-// TODO Q4: write your code here</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>define('DB_NAME', 'final_f2026_answer');
+// TODO Q4: write your code here</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>define('DB_NAME', 'final_JLi016');
 
 $sql = 'CREATE TABLE IF NOT EXISTS user ('
     . 'id integer PRIMARY KEY AUTO_INCREMENT,'
@@ -348,7 +348,7 @@ $stmt4-&gt;execute();</code></pre></div></div>
         } catch (\Exception $e) {
             print "Database::__construct() - error trying to create database connection";
         }
-    }</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>const MYSQL_DATABASE = 'final_f2026_answer';
+    }</code></pre></div><div class="cmd answer"><button class="copy">复制</button><span class="label">标准答案 · Final_F2026_Answer</span><pre><code>const MYSQL_DATABASE = 'final_JLi016';
 
 $connection = new \PDO(
     self::DATA_SOURCE_NAME,
@@ -357,7 +357,7 @@ $connection = new \PDO(
 );</code></pre></div></div>
       <div class="explain"><strong>逐词解释（Q5–Q8 Database.php）：</strong><ul>
 <li><code>const</code>：定义类常量，用类名或 <code>self</code> 访问，不能改值。</li>
-<li><code>MYSQL_DATABASE</code>：常量名；<code>'final_f2026_answer'</code> 是库名字符串，必须和 <code>DB_NAME</code> 一致。</li>
+<li><code>MYSQL_DATABASE</code>：常量名；<code>'final_JLi016'</code> 是库名字符串，必须和 <code>DB_NAME</code> 一致。</li>
 <li><code>self::</code>：在类内部访问本类成员；<code>::</code> 叫范围解析符。</li>
 <li><code>DATA_SOURCE_NAME</code>：DSN 常量，拼出 <code>mysql:dbname=...;host=...:3306</code>。</li>
 <li><code>new \PDO(...)</code>：创建 PDO 对象；开头的 <code>\</code> 表示全局命名空间里的 PDO 类。</li>
