@@ -92,6 +92,7 @@
 <div class="layout">
   <aside class="sidebar">
     <h3>目录</h3>
+    <a href="#startup">0 · 从原题开始：装依赖与测试</a>
     <a href="#step1">1 · 运行答案</a>
     <a href="#step2">2 · Q1–Q30 总表</a>
     <a href="#step3">3 · 配置与数据库 Q1–Q9</a>
@@ -106,6 +107,66 @@
   </aside>
 
   <main>
+
+    <section class="step" id="startup">
+      <div class="step-head"><span class="num">0</span><h2>从 Final_F2026 原题开始：安装依赖与逐步测试</h2></div>
+      <p class="lead">如果你是拿着原题文件夹从零做题，<strong>所有 composer 命令都要在 <code>Final_F2026</code> 目录里执行</strong>。<code>vendor/</code> 是跟着文件夹走的，不会自动跑到 <code>Final_F2026_Answer</code> 里。</p>
+
+      <h3>0.1 先检查环境</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>php -v
+composer --version</code></pre></div>
+      <div class="explain"><strong>逐词解释：</strong><ul>
+<li><code>php -v</code>：显示 PHP 版本；这里应为 8.x。</li>
+<li><code>composer --version</code>：显示 Composer 版本；出现版本号说明已安装并加入 PATH。</li>
+<li>如果提示“不是内部或外部命令”，说明 PHP/Composer 没装好或没配环境变量，先处理这个再往下做。</li>
+</ul></div>
+
+      <h3>0.2 先补 Q1，再装依赖</h3>
+      <p>原题的 <code>composer.json</code> 里 <code>require</code> 是空的，直接 <code>composer install</code> <strong>不会</strong>装 Twig。先把 Q1 改成答案版本（<code>"CSIS3280Final\\": "src"</code> 和 <code>"twig/twig": "^3.31"</code>），再在 PowerShell 执行：</p>
+      <div class="cmd"><button class="copy">复制</button><pre><code>cd "C:\Users\Johnny's Desktop\OneDrive\3280-Backend Web Development\Final_F2026"
+composer install
+composer dump-autoload
+composer show twig/twig
+Get-ChildItem vendor</code></pre></div>
+      <div class="explain"><strong>逐词解释：</strong><ul>
+<li><code>cd "路径"</code>：切到原题目录；双引号包住带空格和撇号的路径。</li>
+<li><code>composer install</code>：按 <code>composer.json</code> 下载 Twig 等依赖，生成 <code>vendor/autoload.php</code>。<code>public/index.php</code> 第一行就 require 这个文件，所以必须先做。</li>
+<li><code>composer dump-autoload</code>：题面 Q1 要求执行，用来刷新“命名空间 → src 文件夹”的映射；它<strong>不负责下载包</strong>。</li>
+<li><code>composer show twig/twig</code>：确认 Twig 真的装上了，能看到版本 3.31 及以上。</li>
+<li><code>Get-ChildItem vendor</code>：PowerShell 列目录，确认 <code>vendor/autoload.php</code> 和 <code>vendor/twig/</code> 存在。</li>
+</ul></div>
+      <div class="tip">如果之前已经 <code>composer install</code> 过一次、后来才把 Twig 加进 <code>composer.json</code>，那 <code>composer.lock</code> 还是旧的。这种情况请改用 <code>composer update</code> 重新解析依赖，单跑 <code>dump-autoload</code> 不会下载 Twig。</div>
+
+      <h3>0.3 建库、验库、启动服务</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>php db/create_database.php
+php -r '$pdo=new PDO("mysql:host=localhost;dbname=final_f2026_answer","root",""); print_r($pdo-&gt;query("SELECT id,username FROM user")-&gt;fetchAll(PDO::FETCH_ASSOC));'
+php -S localhost:8000 -t public</code></pre></div>
+      <div class="explain"><strong>逐词解释：</strong><ul>
+<li><code>php db/create_database.php</code>：运行原题里的建库脚本，创建 <code>final_f2026_answer</code>、<code>book</code> 表和 <code>user</code> 表。</li>
+<li><code>php -r '...'</code>：直接在终端跑一小段 PHP；外层用 PowerShell 单引号包住，里面用双引号写 PHP 字符串。</li>
+<li><code>new PDO(...)</code>：连接 MySQL；<code>SELECT id,username FROM user</code> 查管理员行；<code>fetchAll(PDO::FETCH_ASSOC)</code> 把结果转成关联数组打印。</li>
+<li><code>php -S localhost:8000 -t public</code>：启动内置服务器；<code>-t public</code> 表示网站根目录是 public，所以浏览器地址不用写 <code>/public</code>。</li>
+</ul></div>
+      <div class="tip">如果建库时报连接错误，先打开 XAMPP Control Panel 点 MySQL 的 Start，再重跑建库命令。</div>
+
+      <h3>0.4 每一步的测试</h3>
+      <table>
+        <thead><tr><th>阶段</th><th>测试动作 / 命令</th><th>期望结果</th></tr></thead>
+        <tbody>
+          <tr><td>环境</td><td><code>php -v</code>；<code>composer --version</code></td><td>显示 PHP 8.x 和 Composer 2.x，不出现“不是内部或外部命令”。</td></tr>
+          <tr><td>Q1 依赖</td><td><code>composer show twig/twig</code>；<code>Get-ChildItem vendor</code></td><td>显示 twig/twig 3.31+；<code>vendor/autoload.php</code> 存在。</td></tr>
+          <tr><td>autoload</td><td><code>composer dump-autoload</code></td><td>显示生成/优化 autoload 信息，无报错。</td></tr>
+          <tr><td>Q3–Q4 建库</td><td><code>php db/create_database.php</code></td><td>无报错；再跑一次也不会因“表已存在”失败。</td></tr>
+          <tr><td>数据库内容</td><td>上面的 PDO 查询命令</td><td>输出 <code>admin</code> 那一行；book 表有两条示例书。</td></tr>
+          <tr><td>Q2/Q9 首页</td><td>启动服务后打开 <code>http://localhost:8000</code></td><td>出现登录表单；没有 Twig 或 session 相关报错。</td></tr>
+          <tr><td>Q18–Q24 登录</td><td>输入 <code>admin</code> / <code>Admin$123</code></td><td>跳到书单；导航显示用户名和 Logout；访客看不到受保护链接。</td></tr>
+          <tr><td>Q23 权限</td><td>退出后访问 <code>/?action=books</code></td><td>被重定向回首页。</td></tr>
+          <tr><td>Q10–Q12 校验</td><td>新增：乱填 ISBN、空标题、price=0</td><td>页面列出三条错误，数据库不插入。</td></tr>
+          <tr><td>Q13–Q17 CRUD</td><td>新增 → 编辑 → 删除一本书</td><td>新行粉色高亮；编辑框预填原值；删除有确认框且只删一行。</td></tr>
+          <tr><td>全部 PHP</td><td><code>Get-ChildItem -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }</code></td><td>每个文件都显示 <code>No syntax errors detected</code>。</td></tr>
+        </tbody>
+      </table>
+    </section>
 
     <section class="step" id="step1">
       <div class="step-head"><span class="num">1</span><h2>先把答案跑起来</h2></div>
