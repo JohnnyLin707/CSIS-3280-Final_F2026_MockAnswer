@@ -149,7 +149,28 @@ php -S localhost:8000 -t public</code></pre></div>
 </ul></div>
       <div class="tip">如果建库时报连接错误，先打开 XAMPP Control Panel 点 MySQL 的 Start，再重跑建库命令。</div>
 
-      <h3>0.4 每一步的测试</h3>
+      <h3>0.4 什么时候必须先 Start XAMPP 的 MySQL</h3>
+      <p>规则很简单：<strong>只要命令或网页会连接数据库，就必须先把 XAMPP 的 MySQL 启动</strong>；纯安装、检查命令不需要。</p>
+      <table>
+        <thead><tr><th>操作 / 命令</th><th>要先 Start MySQL 吗？</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr><td><code>php -v</code>、<code>composer --version</code></td><td>不需要</td><td>只看本地程序版本。</td></tr>
+          <tr><td><code>composer install</code>、<code>composer update</code>、<code>composer dump-autoload</code></td><td>不需要</td><td>只下载或生成文件，不连数据库。</td></tr>
+          <tr><td><code>php -S localhost:8000 -t public</code></td><td>启动服务器时不需要；打开网页后如果页面查库就需要</td><td>服务器本身不连库，书单/登录等请求才会连。</td></tr>
+          <tr><td><code>php db/create_database.php</code></td><td><span class="warn">需要</span></td><td>脚本要连接 MySQL 创建库和表。</td></tr>
+          <tr><td>上面的 PDO 验库命令</td><td><span class="warn">需要</span></td><td>它直接 <code>new PDO(...)</code> 查 user 表。</td></tr>
+          <tr><td>浏览器打开书单、登录、新增/编辑/删除</td><td><span class="warn">需要</span></td><td>Controller → Repository 会执行 SQL。</td></tr>
+        </tbody>
+      </table>
+      <div class="explain"><strong>怎么 Start：</strong><ul>
+<li>打开 <code>XAMPP Control Panel</code>，找到 <code>MySQL</code> 那一行，点右边的 <code>Start</code>；按钮变成 <code>Stop</code>、状态变绿就成功。</li>
+<li>本教程用的是 PHP 内置服务器，所以 <code>Apache</code> 不用 Start；只开 MySQL 即可。</li>
+<li>如果 Start 失败或端口 <code>3306</code> 被占用，先关掉其他 MySQL 服务，或换端口后再重试。</li>
+<li>确认 MySQL 已启动后，再回到 Terminal 执行建库/验库命令，或刷新浏览器页面。</li>
+</ul></div>
+      <div class="tip good">一句话记住：装依赖不用开 MySQL；凡是要“建库、查库、登录、增删改书”的操作，都先去 XAMPP 点 MySQL 的 Start。</div>
+
+      <h3>0.5 每一步的测试</h3>
       <table>
         <thead><tr><th>阶段</th><th>测试动作 / 命令</th><th>期望结果</th></tr></thead>
         <tbody>
