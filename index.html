@@ -94,6 +94,7 @@
     <h3>目录</h3>
     <a href="#startup">0 · 从原题开始：装依赖与测试</a>
     <a href="#workflow">★ · 准确编程顺序与终端命令</a>
+    <a href="#diff">◆ · 原卷对比：改了/加了/做题顺序</a>
     <a href="#step1">1 · 运行答案</a>
     <a href="#step2">2 · Q1–Q30 总表</a>
     <a href="#step3">3 · 配置与数据库 Q1–Q9</a>
@@ -249,6 +250,65 @@ curl -s -i -d "username=admin&amp;password=Admin%24123" "http://localhost:8000/?
 <li><code>curl ... ?action=login</code>：模拟 POST 登录；返回 <code>302</code> 且 <code>Location: /?action=books</code> 表示 Q18–Q24 通过。<code>%24</code> 是密码里 <code>$</code> 的 URL 编码。</li>
 </ul></div>
       <div class="tip good">一句话顺序：composer.json → 装依赖 → index.php → 建库 → Database.php → Controller.php → Book.php → BookRepository.php → BookController.php → User.php → UserRepository.php → UserController.php → Application.php → 模板 → 总测试。</div>
+    </section>
+
+    <section class="step" id="diff">
+      <div class="step-head"><span class="num">◆</span><h2>原卷 Final_F2026 vs 答案 Final_F2026_Answer</h2></div>
+      <p class="lead">下面对比的是<strong>全部代码文件和模板</strong>（包括 <code>templates/</code> 文件夹）。原题只给注释和 TODO，答案文件夹把这些空补完，并新增了运行所需的依赖和本教程。</p>
+
+      <h3>1. 修改了什么（17 个文件）</h3>
+      <table>
+        <thead><tr><th>文件</th><th>题号</th><th>具体修改</th></tr></thead>
+        <tbody>
+          <tr><td><code>composer.json</code></td><td>Q1</td><td><code>"TODO\\"</code> 改成 <code>"CSIS3280Final\\"</code>；<code>require</code> 从 <code>{}</code> 改成 <code>{"twig/twig": "^3.31"}</code>。</td></tr>
+          <tr><td><code>db/create_database.php</code></td><td>Q3–Q4</td><td>库名从占位符 <code>final_abcXXX</code> 改成 <code>final_JLi016</code>；新增 <code>user</code> 表 + admin 记录（bcrypt hash）。</td></tr>
+          <tr><td><code>public/index.php</code></td><td>Q2</td><td>在 <code>new Application()</code> 前加 <code>session_start();</code>。</td></tr>
+          <tr><td><code>src/Database.php</code></td><td>Q5–Q8</td><td><code>MYSQL_DATABASE</code> 填 <code>final_JLi016</code>；<code>new PDO(...)</code> 补上 DSN、用户名、密码三个参数。</td></tr>
+          <tr><td><code>src/Controller.php</code></td><td>Q9</td><td>加 <code>$this-&gt;twig-&gt;addGlobal('session', $_SESSION);</code>，让模板能读 session。</td></tr>
+          <tr><td><code>src/Book.php</code></td><td>Q10–Q12</td><td>加 4 个私有类型属性、4 组 getter/setter；<code>validate()</code> 用 <code>filter_input</code> 校验 ISBN 正则、标题非空、价格为正数。</td></tr>
+          <tr><td><code>src/BookRepository.php</code></td><td>Q13–Q14</td><td>实现 <code>update()</code>（4 个 bindParam + try/catch）和 <code>delete()</code>（带 WHERE 的 DELETE）。</td></tr>
+          <tr><td><code>src/BookController.php</code></td><td>Q15–Q17</td><td>实现 <code>edit()</code>、<code>processEdit()</code>、<code>delete()</code>：查书/渲染表单/校验/session 高亮 id/跳转。</td></tr>
+          <tr><td><code>src/User.php</code></td><td>Q18</td><td><code>verifyPassword()</code> 返回 <code>password_verify(...)</code>。</td></tr>
+          <tr><td><code>src/UserRepository.php</code></td><td>Q19</td><td>实现 <code>find()</code>：按用户名 SELECT、bindParam、FETCH_CLASS 成 User、查不到返回 NULL。</td></tr>
+          <tr><td><code>src/UserController.php</code></td><td>Q20</td><td>实现 <code>processLogin()</code>：校验 admin + hash，写 <code>$_SESSION['username']</code> 并跳转书单。</td></tr>
+          <tr><td><code>src/Application.php</code></td><td>Q21–Q25</td><td>加 UserController 属性与实例化；取 action；保护动作列表；补 login/logout、edit/processEdit/delete 分支。</td></tr>
+          <tr><td><code>templates/base.html.twig</code></td><td>Q26</td><td>把 Book List / Add New Book 链接包进 <code>{% if session.username is defined %}</code>，加 Logout 链接并显示用户名。</td></tr>
+          <tr><td><code>templates/home.html.twig</code></td><td>Q27</td><td>登录显示用户名和入口按钮；未登录显示 POST 登录表单。</td></tr>
+          <tr><td><code>templates/book/list.html.twig</code></td><td>Q28</td><td>每行补 Edit 链接和 DELETE 表单（confirm + hidden id）。</td></tr>
+          <tr><td><code>templates/book/create.html.twig</code></td><td>Q29</td><td>补错误列表：<code>{% if errors is not empty %}</code> + <code>{% for %}</code>。</td></tr>
+          <tr><td><code>templates/book/edit.html.twig</code></td><td>Q30</td><td>补错误块、hidden id、isbn/title/price 预填输入框、Update/Cancel 按钮。</td></tr>
+        </tbody>
+      </table>
+      <div class="tip">原题里<strong>完全没改</strong>的给定文件：<code>src/DefaultController.php</code>、<code>templates/error.html.twig</code>、<code>templates/book/show.html.twig</code>。</div>
+
+      <h3>2. 增加了什么（答案文件夹新出现）</h3>
+      <table>
+        <thead><tr><th>新增项</th><th>来源</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td><code>index.html</code></td><td>本教程</td><td>原题/答案左右对比、逐词解释、安装与测试说明。</td></tr>
+          <tr><td><code>composer.lock</code></td><td><code>composer install</code></td><td>锁定 Twig 等依赖版本，保证每次安装一致。</td></tr>
+          <tr><td><code>vendor/</code></td><td><code>composer install</code></td><td>含 <code>vendor/autoload.php</code> 和 Twig 库；<code>public/index.php</code> 必须 require 它。</td></tr>
+        </tbody>
+      </table>
+
+      <h3>3. 做题顺序（简版）</h3>
+      <ol>
+        <li><code>composer.json</code> Q1 → 执行 <code>composer install</code> / <code>composer dump-autoload</code> / <code>composer show twig/twig</code> / <code>Get-ChildItem vendor</code>。</li>
+        <li><code>public/index.php</code> Q2 → 加 <code>session_start()</code>。</li>
+        <li><code>db/create_database.php</code> Q3–Q4 → XAMPP MySQL Start 后执行 <code>php db/create_database.php</code>。</li>
+        <li><code>src/Database.php</code> Q5–Q8 → 库名 <code>final_JLi016</code> + PDO 三参数。</li>
+        <li><code>src/Controller.php</code> Q9 → Twig 全局 session。</li>
+        <li><code>src/Book.php</code> Q10–Q12 → 属性/getter-setter/validate。</li>
+        <li><code>src/BookRepository.php</code> Q13–Q14 → update/delete。</li>
+        <li><code>src/BookController.php</code> Q15–Q17 → edit/processEdit/delete。</li>
+        <li><code>src/User.php</code> Q18 → password_verify。</li>
+        <li><code>src/UserRepository.php</code> Q19 → find username。</li>
+        <li><code>src/UserController.php</code> Q20 → processLogin。</li>
+        <li><code>src/Application.php</code> Q21–Q25 → 属性、action、权限、路由。</li>
+        <li><code>templates/*.twig</code> Q26–Q30 → 导航、首页、列表、错误块、编辑表单。</li>
+        <li>总测试：<code>php -S localhost:8000 -t public</code>、批量 <code>php -l</code>、PDO 验库、curl 登录。</li>
+      </ol>
+      <div class="tip good">一句话：先装依赖和建库，再按 Entity → Repository → Controller → Application → Template 从底层往上写，最后统一测试。</div>
     </section>
 
     <section class="step" id="step1">
