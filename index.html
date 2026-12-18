@@ -93,6 +93,7 @@
   <aside class="sidebar">
     <h3>目录</h3>
     <a href="#startup">0 · 从原题开始：装依赖与测试</a>
+    <a href="#workflow">★ · 准确编程顺序与终端命令</a>
     <a href="#step1">1 · 运行答案</a>
     <a href="#step2">2 · Q1–Q30 总表</a>
     <a href="#step3">3 · 配置与数据库 Q1–Q9</a>
@@ -187,6 +188,67 @@ php -S localhost:8000 -t public</code></pre></div>
           <tr><td>全部 PHP</td><td><code>Get-ChildItem -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }</code></td><td>每个文件都显示 <code>No syntax errors detected</code>。</td></tr>
         </tbody>
       </table>
+    </section>
+
+    <section class="step" id="workflow">
+      <div class="step-head"><span class="num">★</span><h2>准确编程顺序：按文件写 + 终端命令位置</h2></div>
+      <p class="lead">从原题 <code>Final_F2026</code> 开始做题时，严格按下面顺序改文件；每一步写完就做对应测试，出错就停在当前文件修，不要往后跳。</p>
+      <table>
+        <thead><tr><th>顺序</th><th>文件 / 题目</th><th>这一步写什么</th><th>终端 / 测试位置</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>composer.json</code> Q1</td><td>PSR-4 前缀 <code>CSIS3280Final\\</code>，<code>require</code> 加 <code>"twig/twig": "^3.31"</code></td><td><span class="warn">写完后立刻执行“安装依赖命令”</span>，确认 Twig 真正装好</td></tr>
+          <tr><td>2</td><td><code>public/index.php</code> Q2</td><td>在 <code>new Application()</code> 前加 <code>session_start();</code></td><td>暂时不用终端；后面打开首页应无 session 报错</td></tr>
+          <tr><td>3</td><td><code>db/create_database.php</code> Q3–Q4</td><td>写 <code>define('DB_NAME', 'final_JLi016');</code>，并补 user 表 + admin 记录</td><td><span class="warn">先 XAMPP → MySQL → Start</span>，再执行“建库命令”</td></tr>
+          <tr><td>4</td><td><code>src/Database.php</code> Q5–Q8</td><td><code>MYSQL_DATABASE='final_JLi016'</code>，PDO 三个参数</td><td>库名必须和第 3 步完全一致；否则首页出现连接错误</td></tr>
+          <tr><td>5</td><td><code>src/Controller.php</code> Q9</td><td><code>addGlobal('session', $_SESSION)</code></td><td>首页能读取 <code>session.username</code> 即可</td></tr>
+          <tr><td>6</td><td><code>src/Book.php</code> Q10–Q12</td><td>四个私有属性、getter/setter、<code>validate()</code></td><td>用非法 ISBN / 空标题 / price=0 测校验</td></tr>
+          <tr><td>7</td><td><code>src/BookRepository.php</code> Q13–Q14</td><td><code>update()</code>、<code>delete()</code> 的 PDO 语句</td><td>后续编辑/删除成功才算过</td></tr>
+          <tr><td>8</td><td><code>src/BookController.php</code> Q15–Q17</td><td><code>edit()</code>、<code>processEdit()</code>、<code>delete()</code></td><td>编辑框预填原值；保存后列表行高亮</td></tr>
+          <tr><td>9</td><td><code>src/User.php</code> Q18</td><td><code>password_verify()</code></td><td>错误密码登录失败</td></tr>
+          <tr><td>10</td><td><code>src/UserRepository.php</code> Q19</td><td>按 username 查一行 User 对象</td><td>能查到 admin 行</td></tr>
+          <tr><td>11</td><td><code>src/UserController.php</code> Q20</td><td><code>processLogin()</code> 写 session 并跳转</td><td>admin / Admin$123 登录后跳书单</td></tr>
+          <tr><td>12</td><td><code>src/Application.php</code> Q21–Q25</td><td>UserController 属性、action、保护、login/logout、CRUD 路由</td><td>访客访问 <code>?action=books</code> 被踢回首页</td></tr>
+          <tr><td>13</td><td><code>templates/*.twig</code> Q26–Q30</td><td>导航、首页登录/表单、Edit/Delete、错误块、编辑表单</td><td>浏览器目视检查 + 表单提交测试</td></tr>
+          <tr><td>14</td><td>全部 PHP</td><td>无新增代码</td><td><span class="warn">执行“总测试命令”</span>：<code>php -l</code> + PDO 验库 + 登录请求</td></tr>
+        </tbody>
+      </table>
+      <div class="tip">顺序不要乱：先让 <code>composer.json</code> 正确并装好 Twig，再建库；Application 和模板最后写，因为它们的 case 要和表单/导航里的 action 名字一致。</div>
+
+      <h3>第 1 步后：安装依赖（在 Final_F2026 目录执行）</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>cd "C:\Users\Johnny's Desktop\OneDrive\3280-Backend Web Development\Final_F2026"
+composer install
+composer dump-autoload
+composer show twig/twig
+Get-ChildItem vendor</code></pre></div>
+      <div class="explain"><strong>为什么在这步输入：</strong><ul>
+<li><code>composer install</code>：Q1 改完 <code>composer.json</code> 后才有 Twig 依赖可装，太早执行只会装到空依赖。</li>
+<li><code>composer dump-autoload</code>：题面 Q1 要求；只刷新 <code>CSIS3280Final\</code> → <code>src</code> 的类映射。</li>
+<li><code>composer show twig/twig</code>：验证包真的装上，显示 <code>3.31.x</code> 才算成功。</li>
+<li><code>Get-ChildItem vendor</code>：确认 <code>vendor/autoload.php</code> 和 <code>vendor/twig/</code> 存在；<code>public/index.php</code> 第一行 require 的就是它。</li>
+<li>如果之前已经 install 过、后来才加 Twig，请改用 <code>composer update</code>；单独 <code>dump-autoload</code> 不会下载包。</li>
+</ul></div>
+
+      <h3>第 3 步后：建库（先 XAMPP → MySQL → Start）</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>php db/create_database.php
+php -r '$pdo=new PDO("mysql:host=localhost;dbname=final_JLi016","root",""); print_r($pdo-&gt;query("SELECT id,username FROM user")-&gt;fetchAll(PDO::FETCH_ASSOC));'</code></pre></div>
+      <div class="explain"><strong>逐条说明：</strong><ul>
+<li><code>php db/create_database.php</code>：必须在 MySQL 已 Start 后运行，否则报连接失败；它会建 <code>final_JLi016</code>、<code>book</code>、<code>user</code> 并插入示例数据。</li>
+<li>换库名（例如从旧名改成 <code>final_JLi016</code>）后必须重跑这条命令，旧库不会自动改名或复制数据。</li>
+<li>第二条用 PDO 查 <code>user</code> 表，输出 <code>admin</code> 那一行就说明库和账号都建好了。</li>
+</ul></div>
+
+      <h3>全部写完后：启动服务与总测试命令</h3>
+      <div class="cmd"><button class="copy">复制</button><pre><code>php -S localhost:8000 -t public
+Get-ChildItem -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }
+composer show twig/twig
+curl -s -i -d "username=admin&amp;password=Admin%24123" "http://localhost:8000/?action=login"</code></pre></div>
+      <div class="explain"><strong>逐条说明：</strong><ul>
+<li><code>php -S localhost:8000 -t public</code>：启动 PHP 内置服务器，<code>-t public</code> 让浏览器地址直接是 <code>http://localhost:8000</code>。</li>
+<li><code>Get-ChildItem -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }</code>：逐个检查所有 PHP 语法，全部显示 <code>No syntax errors detected</code> 才算过。</li>
+<li><code>composer show twig/twig</code>：最后再确认一次依赖没丢。</li>
+<li><code>curl ... ?action=login</code>：模拟 POST 登录；返回 <code>302</code> 且 <code>Location: /?action=books</code> 表示 Q18–Q24 通过。<code>%24</code> 是密码里 <code>$</code> 的 URL 编码。</li>
+</ul></div>
+      <div class="tip good">一句话顺序：composer.json → 装依赖 → index.php → 建库 → Database.php → Controller.php → Book.php → BookRepository.php → BookController.php → User.php → UserRepository.php → UserController.php → Application.php → 模板 → 总测试。</div>
     </section>
 
     <section class="step" id="step1">
